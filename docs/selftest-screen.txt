@@ -1,0 +1,182 @@
+-- 伽马曲线 --
+PASS curve.identityLength
+PASS curve.defaultIsIdentity
+PASS curve.nullIsIdentity
+PASS curve.endpoints
+PASS curve.formulaSample
+PASS curve.clampMax
+PASS curve.clampMin
+PASS curve.brightnessHalf
+PASS curve.monotonicAndExpected
+PASS adjustment.normalize
+-- 热键格式 --
+PASS hotkey.formatCtrlAltB
+PASS hotkey.formatSingleF9
+PASS hotkey.formatShiftF11
+PASS hotkey.validSingleKeys
+PASS hotkey.rejectModifierAndMouse
+PASS hotkey.rejectWinKeyAndRange
+PASS hotkey.keyNames
+-- 设置持久化 --
+PASS store.save
+PASS store.options
+PASS store.lastAll
+PASS store.monitors
+PASS store.presets
+PASS store.hotkeys
+PASS store.missingFallback
+PASS store.brokenFallback
+-- GammaPal 旧配置导入 --
+PASS legacy.importedFlag
+PASS legacy.options
+PASS legacy.lastAll
+PASS legacy.monitors
+PASS legacy.presets
+PASS legacy.hotkeys
+PASS legacy.arrayMonitors
+PASS legacy.noReimportAfterOwnSave
+PASS legacyData.copy  [copied=3]
+PASS legacyData.idempotentNoOverwrite
+-- 显示调节业务 --
+PASS service.previewPresets
+PASS service.liveField
+PASS service.liveClamp
+PASS service.applyPreset
+PASS service.applyPresetAll
+PASS service.resetTargets
+PASS service.nudgeBrightness
+PASS service.nudgeClamp
+PASS service.addPreset
+PASS service.duplicateHotkeyRejected  [该热键已分配给预设「测试预设」，请换一个组合或先编辑那个预设。]
+PASS service.invalidHotkeyRejected
+PASS service.validateSelfAllowed
+PASS service.editPreset
+PASS service.updatePresetFromCurrent
+PASS service.saveFile
+PASS service.savedOptions
+PASS service.deletePreset
+PASS service.selectDevice
+PASS service.selectAll
+-- 真实显示器伽马表读写与还原 --
+PASS display.enumerate  [count=1]
+INFO display.first=\\.\DISPLAY1 2560x1600 primary=True
+PASS display.read[\\.\DISPLAY1]  [Win32=0]
+PASS display.write[\\.\DISPLAY1]  [Win32=0]
+PASS display.readback[\\.\DISPLAY1]  [Win32=0]
+PASS display.originalCache[\\.\DISPLAY1]
+PASS display.restore[\\.\DISPLAY1]  [Win32=0]
+PASS display.originalReadback[\\.\DISPLAY1]  [Win32=0]
+-- 全局热键注册与分发 --
+PASS hotkeys.probeAvailable  [lastError=0]
+PASS hotkeys.registered  [vk=0x78]
+PASS hotkeys.messageDispatch  [got=8960]
+PASS hotkeys.unregistered
+-- 开机自启计划任务 --
+PASS startupTask.create  [rc=0]
+PASS startupTask.delete
+-- 真实显示服务启动、应用与退出还原 --
+PASS service.realStartup  [1 台显示器 · 就绪]
+PASS service.realStartupAppliedRamp  [Win32=0]
+PASS service.realLiveField
+PASS service.shutdownRestoredOriginal  [Win32=0]
+-- 帧率与 Low 帧统计 --
+PASS frames.empty
+PASS frames.steadyAverage  [avg=100]
+PASS frames.steadyCurrent  [current=100]
+PASS frames.steadyLows
+PASS frames.outlierCount
+PASS frames.onePercentLow  [1%Low=11.1111111111111]
+PASS frames.pointOnePercentLow  [0.1%Low=11.1111111111111]
+PASS frames.slowAverage  [frameMs=10.8]
+PASS frames.noNewFramesNotZero  [current=]
+PASS frames.boundedSamples  [samples=60001]
+PASS frames.decimatedStats  [avg=200]
+PASS frames.reset
+-- 性能监视字段与设置 --
+PASS fields.defaultLine  [CPU 18.2%   GPU 87.4%   FPS 142   1% Low 96.3]
+PASS fields.formatMemory
+PASS fields.formatFrameTime
+PASS fields.notRunningDash
+PASS fields.noFpsSourceDash
+PASS monitorSettings.defaults
+PASS monitorStore.save
+PASS monitorStore.options
+PASS monitorStore.fieldsOrder
+PASS monitorStore.entryFlags
+PASS monitorStore.badFallback
+PASS monitorStore.v1HudDefaults  [version=2 corner=1 opacity=82]
+-- PresentMon CSV 解析 --
+PASS pmCsv.header
+PASS pmCsv.frameCount  [frames=3]
+PASS pmCsv.values  [10.5/12.25]
+PASS pmCsv.quotedFields
+-- 性能监视服务（预览） --
+PASS monitorPreview.entries
+PASS monitorPreview.snapshot
+PASS monitorPreview.fieldsDefault
+PASS monitorPreview.onlyToggle
+PASS monitorPreview.customFields
+PASS monitorPreview.rejectEmptyFields
+PASS monitorPreview.resetFields
+PASS hud.defaults
+PASS hud.clamped
+PASS hud.custom
+PASS monitorPreview.noWrites
+-- 字段选择对话框 --
+PASS monitorFields.dialogList
+PASS monitorFields.move
+PASS monitorFields.toggle
+PASS monitorFields.saveOrder
+-- 悬浮窗定位 --
+PASS hudBounds.topRight
+PASS hudBounds.topLeft
+PASS hudBounds.bottomLeft
+PASS hudBounds.bottomRight
+PASS hudBounds.clampedInsideSmallWindow  [{X=10,Y=20,Width=220,Height=90}]
+-- 悬浮窗设置对话框 --
+PASS hudDialog.collectsOptions
+-- 性能监视页面（预览） --
+PASS monitorUi.built  [visible=1]
+PASS monitorUi.summary  [已添加 2 个 · 1 个运行中 / FPS 来源：PresentMon（预览）]
+PASS monitorUi.detail  [18.2% 96.3 5.0 GB]
+PASS monitorUi.showAllToggle  [visible=2]
+PASS monitorUi.fieldRefresh
+PASS monitorUi.hideNotRunning
+-- 真实监视服务（只跟踪已添加的 LumenGuard.exe） --
+PASS monitorReal.helperFound  [D:\dshwork\LumenGuard\tools\PresentMon.exe]
+PASS monitorReal.noEntriesNoHelper  [等待已添加的软件运行]
+PASS monitorReal.add
+PASS monitorReal.runningDetected  [running=True pids=1 status=正在采集已添加软件的帧（PresentMon）]
+PASS monitorReal.helperStarted  [正在采集已添加软件的帧（PresentMon）]
+PASS monitorReal.framesCounted  [frames=120 status=正在采集已添加软件的帧（PresentMon） header=False frames=0 err=]
+PASS monitorReal.ratesPlausible  [avg=200 frameMs=5 low1=200 low01=200]
+PASS monitorReal.cpuMemory  [cpu=0.194993802129799 mem=86.63671875]
+PASS monitorReal.gpuAvailable  [gpu=0]
+PASS hudOverlay.shownForAddedWindow  [visible=True ulw=True windowBounds={X=326,Y=195,Width=299,Height=65} expect={X=326,Y=195,Width=299,Height=65} size={Width=299, Height=65}]
+PASS hudOverlay.textOnlyNoBackground  [clearCorners=True textPixels=3258 size={Width=299, Height=65}]
+PASS hudOverlay.unaddedPidHidden
+PASS monitorReal.remove
+PASS monitorReal.helperStopped  [等待已添加的软件运行]
+PASS monitorReal.persisted
+-- 界面与托盘集成（预览模式） --
+PASS ui.pageBuilt  [presets=2]
+PASS ui.sliderLiveChange  [已应用到 1 台显示器 · 亮度 150% · 对比度 100% · 伽马 1.00 · RGB 100/100/100]
+PASS ui.sliderGammaChange  [gamma=130]
+PASS ui.sliderRedChange
+PASS ui.applyOnStartupToggle
+PASS ui.presetSyncSliders  [brightness=72 gamma=122]
+PASS ui.selectSingleDisplay
+PASS ui.selectAllDisplays
+PASS ui.resetButton  [亮度 100% · 对比度 100% · 伽马 1.00 · RGB 100/100/100]
+PASS ui.dialogRecordsSingleKey  [F9]
+PASS ui.dialogAccept  [热键预设 / 120]
+PASS ui.dialogRejectsEmptyName  [请输入预设名称。]
+PASS ui.presetListRefreshes  [count=3]
+PASS ui.hotkeyBoxSingleKey  [F9]
+PASS ui.hotkeyBoxClear
+PASS ui.screenPresetMenuSurvivesClose  [False]
+PASS ui.screenPresetMenuReplaced
+PASS ui.screenPresetMenuDeleteWithDialog  [count=2 before=3]
+PASS ui.traySubmenu
+PASS ui.trayApplyPreset  [亮度 108% · 对比度 112% · 伽马 0.92 · RGB 104/100/98]
+TOTAL passed=161 failed=0

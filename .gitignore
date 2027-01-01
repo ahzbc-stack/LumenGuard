@@ -1,0 +1,12 @@
+# Build outputs and local test artifacts
+bin/
+obj/
+dist/
+LumenGuard.exe
+LumenGuard*.exe
+*.user
+*.suo
+.vs/
+_e2e-*
+_test-*
+docs/selftest-screen.new.txt

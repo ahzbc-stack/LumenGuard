@@ -1,0 +1,6 @@
+{
+  "_comment": "把 github_repo 改成你的 GitHub 仓库（用户名/仓库名）。asset_name 与 checksum_asset_name 是 Release 附件的固定文件名。",
+  "github_repo": "ahzbc-stack/LumenGuard",
+  "asset_name": "LumenGuard-win64.zip",
+  "checksum_asset_name": "LumenGuard-win64.zip.sha256"
+}

@@ -1,0 +1,66 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- LumenGuard Visual Studio / MSBuild 工程。TargetFramework 为 .NET Framework 4.7.2，
+       源码仍可用 build.cmd 通过系统自带的 csc.exe 编译。 -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net472</TargetFramework>
+    <RootNamespace>PaviseApp</RootNamespace>
+    <AssemblyName>LumenGuard</AssemblyName>
+    <StartupObject>PaviseApp.Program</StartupObject>
+    <ApplicationIcon>LumenGuard.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+    <Deterministic>true</Deterministic>
+    <Prefer32Bit>false</Prefer32Bit>
+    <LangVersion>latest</LangVersion>
+    <SatelliteResourceLanguages>zh-Hans</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <DefineConstants>TRACE</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 与 build.cmd 一致的 .NET Framework 程序集引用；项目不依赖 NuGet 包。 -->
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.IO.Compression.FileSystem" />
+    <Reference Include="System.Management" />
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="src\**\*.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Visual Studio 调试 / 直接运行 bin 下程序时，PresentMon 与许可文本随输出复制。 -->
+    <None Include="tools\**\*" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="app.manifest" />
+    <None Include="LumenGuard.ico" />
+    <None Include="build.cmd" />
+    <None Include="dev.cmd" />
+    <None Include="README.md" />
+    <None Include="LICENSE" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="NOTICE.md" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="version.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="update-source.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
