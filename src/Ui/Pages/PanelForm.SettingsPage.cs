@@ -192,6 +192,7 @@ namespace PaviseApp
             }
             if (!PaviseDialog.Confirm(this, App.DisplayName, Lang.T("wipe.confirm"), DlgKind.Danger)) return;
             if (Interlocked.Exchange(ref wipeBusy, 1) != 0) return;
+            if (crosshair != null) { try { crosshair.HideCrosshair(); } catch { } }
             btn.Enabled = false;
             Cursor = Cursors.WaitCursor;
             ThreadPool.QueueUserWorkItem(delegate

@@ -1,6 +1,6 @@
 # LumenGuard（光域守护）
 
-Windows 游戏资源调度、屏幕伽马调节与进程性能监视工具：把 Pavise 的游戏守护能力、GammaPal 的屏幕调节能力，以及只针对已添加软件、可在软件窗口内悬浮显示的性能监视合并到一套 C# WinForms 界面、一个托盘图标和一个后台进程中。当前版本 **1.11.3**。
+Windows 游戏资源调度、屏幕伽马调节与进程性能监视工具：把 Pavise 的游戏守护能力、GammaPal 的屏幕调节能力，以及只针对已添加软件、可在软件窗口内悬浮显示的性能监视合并到一套 C# WinForms 界面、一个托盘图标和一个后台进程中。当前版本 **1.11.4**。
 
 > **下载安装包**：[LumenGuard-win64.zip](https://github.com/ahzbc-stack/LumenGuard/releases/latest/download/LumenGuard-win64.zip) · [SHA-256 校验文件](https://github.com/ahzbc-stack/LumenGuard/releases/latest/download/LumenGuard-win64.zip.sha256)  
 > 这是编译好的程序压缩包，不是源码。不要使用仓库页的 **Code → Download ZIP** 或 Release 里的 **Source code (zip)**，那些是 GitHub 自动打包的源代码。
@@ -69,6 +69,15 @@ Windows 游戏资源调度、屏幕伽马调节与进程性能监视工具：把
 
 ![LumenGuard 软件更新弹窗](docs/update-dialog-preview.png)
 
+### 五、准星
+
+- **屏幕准星**：在「性能监视」页工具栏点击「准星」进行设置；支持**十字**与**圆点**两种形状，颜色可任选，大小 2–200 px、十字粗细 1–20 px、透明度 10–100%。
+- **位置可调**：水平 / 垂直位置是相对主显示器中心的偏移（-4000～+4000 px），准星会被限制在当前桌面范围内，多显示器偏移到副屏时不会跑出桌面。
+- **热键开关**：默认热键 `Ctrl+Alt+X`，按一次显示准星，再按一次隐藏；可在准星设置里重新录制热键。准星始终置顶、鼠标穿透、不抢焦点，启动时默认隐藏。
+- **配置保存**：颜色、形状、大小、粗细、透明度、位置偏移和热键保存到 `%AppData%\LumenGuard\crosshair.json`；恢复默认或清除全部配置时同步清除。
+
+![LumenGuard 准星设置](docs/crosshair-dialog-preview.png)
+
 ## 快速开始
 
 1. 运行 `LumenGuard.exe`。程序以管理员权限启动（用于进程调度、系统设置与 PresentMon 帧采集）；关闭按钮只隐藏到系统托盘，可在托盘右键菜单中真正退出。
@@ -87,6 +96,7 @@ Windows 游戏资源调度、屏幕伽马调节与进程性能监视工具：把
 | `--update-selftest [报告路径]` | 无界面运行自动更新自测（配置解析、下载校验、解压安全、替换回滚、独立更新器进程），写出文本报告 |
 | `--shot-update <png>` | 离屏渲染软件更新弹窗，用于文档截图 |
 | `--shot-hud <png>` | 离屏渲染悬浮窗设置对话框，用于文档截图 |
+| `--shot-crosshair <png>` | 离屏渲染准星设置对话框，用于文档截图 |
 | `--apply-update <计划文件> [工作目录]` | 更新器内部入口，由自动更新启动；第三个参数仅供自测隔离工作目录，不建议手动调用 |
 | `--screenshot <png> <pageIndex> [zh] [preview]` | 离屏渲染指定页面，用于文档截图；显示调节为 `11`，性能监视为 `12`，游戏库为 `1` |
 | `--genicon` / `--geniconpng <png> [mode]` | 生成图标文件 |
@@ -117,6 +127,7 @@ Windows 游戏资源调度、屏幕伽马调节与进程性能监视工具：把
 - 在 `LumenGuard.exe` 同目录放置空文件 `LumenGuard.portable` 可切换为便携模式（数据保存在程序目录）。
 - 界面与功能开关：`HKCU\Software\LumenGuard`。
 - 自动更新工作目录：`%LocalAppData%\LumenGuard\Updates`。`backups\` 保存被更新覆盖的旧文件（保留最近 3 份）；`update.log` 为更新器日志；`result.json` 为更新结果，重启后读取并删除；`downloads\`、`staging\`、`plans\`、`runner\` 为下载包、临时解压、更新计划和更新器副本，一天前的临时项会在启动时清理。
+- 准星设置：`%AppData%\LumenGuard\crosshair.json`，保存准星形状、颜色、大小、粗细、透明度、位置偏移与显示 / 隐藏热键。
 - 显示调节设置写入是先在临时文件写完，再替换目标文件，避免写到一半损坏。
 - 「恢复全部显示器默认」会把目标显示器写回 LumenGuard 启动时保存的原始伽马表；「设置 → 清除全部配置」会在删除配置前停止显示热键、还原显示设置，并停止性能监视与 PresentMon。
 - 性能监视不会建立历史数据库：除 `monitor.json` 中的添加列表、字段偏好与悬浮窗设置外，运行指标只保存在内存中；应用退出或移除软件后不保留该次运行的帧统计。
@@ -236,6 +247,11 @@ src/
 │  └─ ...
 ├─ Ui/Pages/PanelForm.ScreenPage.cs   显示调节页面
 ├─ Ui/Pages/PanelForm.MonitorPage.cs  性能监视页面
+├─ Crosshair/
+│  ├─ CrosshairSettings.cs       准星设置、配置读写、绘制与位置计算
+│  ├─ CrosshairService.cs        准星置顶透明窗口与全局热键开关
+│  └─ CrosshairSelfTest.cs       准星自测
+├─ Ui/CrosshairDialog.cs         准星设置弹窗
 ├─ Platform/UpdateChecker.cs     自动更新源、版本比较、GitHub 下载与 SHA-256 校验
 ├─ Platform/UpdateInstaller.cs   更新解压、替换、备份、回滚与重启
 ├─ Platform/UpdateSelfTest.cs    自动更新自测
@@ -255,7 +271,7 @@ tools/
 当前版本的自动更新与回归验证：
 
 - 运行 `LumenGuard.exe --update-selftest docs\selftest-update.txt`：**46 项通过，0 项失败**，报告见 [docs/selftest-update.txt](docs/selftest-update.txt)。
-- 以非管理员测试构建运行完整 `--screen-selftest`：**211 项通过，2 项失败**；两项失败为 `startupTask.create`（创建计划任务被拒绝）和 `monitorReal.helperStarted`（PresentMon 启动 trace session 被拒绝），均由当前会话未提权导致，全部自动更新测试通过。以管理员身份运行时完整套件预期为 213 项通过，需在提权会话中复验。
+- 以非管理员测试构建运行完整 `--screen-selftest`：**226 项通过，2 项失败**；两项失败为 `startupTask.create`（创建计划任务被拒绝）和 `monitorReal.helperStarted`（PresentMon 启动 trace session 被拒绝），均由当前会话未提权导致，全部自动更新测试通过。以管理员身份运行时完整套件预期为 228 项通过，需在提权会话中复验。
 - 单独的本地端到端验证：测试进程调用真实 `StartInstall` 后退出，独立更新器完成备份、替换、清理并重新启动新程序，新程序写出启动标记；文件哈希、备份、结果文件与清理状态均核对通过。
 
 1.10.1 完整自测的覆盖内容：
@@ -282,10 +298,11 @@ tools/
 - 性能监视界面：仅显示运行中的已添加软件、详情数值、切换「只显示运行中」、自定义字段后刷新、字段选择对话框的重排 / 勾选 / 保存；
 - 悬浮窗：旧版 monitor.json 自动补齐默认值、设置读写与范围截断、四角定位与边距、小窗口内边界限制、悬浮窗设置对话框取值，以及用真实测试窗口验证已添加进程窗口上的悬浮窗显示、原生窗口边界与 `UpdateLayeredWindow` 结果、未添加 PID 不显示；逐像素检查悬浮窗四角与空白处完全透明、仅文字区域有不透明像素（对应 1.10.1 的纯文字要求）。
 - 自动更新（1.11.0 新增，见单独报告）：更新源配置解析与占位提示、版本比较、Release JSON 解析（附件 digest / `.sha256`）、更新包根目录与版本校验、zip-slip 路径拒绝、SHA-256 不匹配拒绝、本地 HTTP 下载、替换与备份、锁定文件触发回滚、独立更新器进程与重启结果。
+- 准星（1.11.4 新增）：默认值、非法值归一化与 crosshair.json 读写，十字 / 圆点绘制与透明度，主屏中心 / 偏移 / 边缘限制 / 副屏位置计算，设置对话框字段与热键必填校验，以及通过真实窗口消息触发显示 / 隐藏切换。
 
 说明：本机测试环境中的 PresentMon 进程启动、命令行参数和文件清除已验证；由于自动化会话的桌面合成不产生可捕获的 PresentMon 帧，帧时间进入监视服务的完整链路使用自测注入帧验证，PresentMon 真实字节流格式与解析使用自测 CSV 验证。
 
-另已使用 `--screenshot` 生成显示调节页、概览页、显卡页、关于页、游戏库页与性能监视页的 PNG，核对新名称、新图标、字体、布局与 DPI 缩放；更新弹窗截图由 `--shot-update` 生成，见 [docs/update-dialog-preview.png](docs/update-dialog-preview.png)。
+另已使用 `--screenshot` 生成显示调节页、概览页、显卡页、关于页、游戏库页与性能监视页的 PNG，核对新名称、新图标、字体、布局与 DPI 缩放；更新弹窗、悬浮窗设置与准星设置截图分别由 `--shot-update`、`--shot-hud`、`--shot-crosshair` 生成，见 [docs/update-dialog-preview.png](docs/update-dialog-preview.png)、[docs/hud-dialog-preview.png](docs/hud-dialog-preview.png)、[docs/crosshair-dialog-preview.png](docs/crosshair-dialog-preview.png)。
 
 ## 许可与声明
 

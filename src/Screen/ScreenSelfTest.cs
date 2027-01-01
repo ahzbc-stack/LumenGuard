@@ -45,6 +45,7 @@ namespace PaviseApp
                 TestRealServiceLifecycle(dir);
                 MonitorSelfTest.RunAll(dir);
                 UpdateSelfTest.RunAll(Check, Section, dir);
+                CrosshairSelfTest.RunAll(dir);
                 TestUiIntegration(dir);
             }
             catch (Exception ex)

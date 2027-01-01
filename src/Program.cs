@@ -19,7 +19,7 @@ namespace PaviseApp
     internal static class App
     {
         public const string DisplayName = "LUMENGUARD";
-        public const string Version = "1.11.3";
+        public const string Version = "1.11.4";
         public const string EditionName = "LumenGuard 集成版";
         public static string VersionTag { get { return "v" + Version; } }
     }
@@ -204,6 +204,29 @@ namespace PaviseApp
                 var hudDemo = new MonitorHudOptions();
                 hudDemo.TextColor = unchecked((int)0xFFFFD166);
                 using (var dlg = new MonitorHudDialog(hudDemo, delegate(bool en, int c, int cols, int fs, int op, int ox, int oy, int color) { }))
+                {
+                    dlg.StartPosition = FormStartPosition.Manual;
+                    dlg.ShowInTaskbar = false;
+                    dlg.Location = new Point(-20000, -20000);
+                    dlg.Show();
+                    Application.DoEvents();
+                    using (var bmp = new Bitmap(dlg.ClientSize.Width, dlg.ClientSize.Height))
+                    {
+                        dlg.DrawToBitmap(bmp, new Rectangle(0, 0, bmp.Width, bmp.Height));
+                        bmp.Save(args[1], System.Drawing.Imaging.ImageFormat.Png);
+                    }
+                }
+                return;
+            }
+
+            if (args.Length >= 2 && args[0] == "--shot-crosshair")
+            {
+                Dpi.Init(); Paths.Init(); Lang.Init();
+                Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false);
+                var crosshairDemo = new CrosshairSettings();
+                crosshairDemo.Size = 18; crosshairDemo.Thickness = 3; crosshairDemo.OpacityPercent = 88;
+                crosshairDemo.OffsetX = 0; crosshairDemo.OffsetY = 0;
+                using (var dlg = new CrosshairDialog(crosshairDemo, delegate(CrosshairSettings next) { return null; }))
                 {
                     dlg.StartPosition = FormStartPosition.Manual;
                     dlg.ShowInTaskbar = false;
@@ -407,6 +430,11 @@ namespace PaviseApp
             try { monitorOverlay = new MonitorOverlay(monitor); }
             catch (Exception ex) { Logger.LogFailure("悬浮窗初始化失败", ex); }
 
+            // 准星是独立的置顶透明窗口，由全局热键切换显示；启动时默认隐藏。
+            var crosshair = new CrosshairService(Path.Combine(dir, "crosshair.json"));
+            try { crosshair.Start(); }
+            catch (Exception ex) { Logger.LogFailure("准星启动异常", ex); }
+
             var startGate = new object();
             bool exiting = false;
             var bootThread = new Thread(() =>
@@ -453,7 +481,7 @@ namespace PaviseApp
             PerformancePreset runtimeIconMode = gameMode.ActivePreset;
             bool runtimeIconEnabled = gameMode.Enabled;
             Icon appIcon = IconArt.MakeMultiIcon(runtimeIconMode, runtimeIconEnabled);
-            var panel = new PanelForm(tamer, gameMode, screen, monitor, appIcon, elevated);
+            var panel = new PanelForm(tamer, gameMode, screen, monitor, appIcon, elevated, crosshair);
             GC.KeepAlive(panel.Handle);
 
             bool pendingPanel = Settings.Load(PendingPanelKey, false);
@@ -490,6 +518,7 @@ namespace PaviseApp
                 gameMode.Stop();
                 try { screen.Shutdown(); } catch { }
                 try { if (monitorOverlay != null) monitorOverlay.Dispose(); } catch { }
+                try { crosshair.Dispose(); } catch { }
                 try { monitor.Shutdown(); } catch { }
                 panel.RealExit = true;
                 Application.Exit();
@@ -535,6 +564,7 @@ namespace PaviseApp
                 try { NvGlobalTweaks.Restore(); } catch { }
                 try { screen.RestoreOriginalsNow(); } catch { }
                 try { if (monitorOverlay != null) monitorOverlay.Dispose(); } catch { }
+                try { crosshair.Dispose(); } catch { }
                 try { monitor.Shutdown(); } catch { }
                 try { PresenceQos.Restore(); } catch { }
                 try { PowerOverlay.Restore(); } catch { }

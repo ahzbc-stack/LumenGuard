@@ -40,6 +40,7 @@ namespace PaviseApp
         private readonly GameMode gameMode;
         private readonly ScreenService screen;
         private readonly MonitorService monitor;
+        private readonly CrosshairService crosshair;
         private readonly bool elevated;
 
         private DBPanel pageOverview, pagePolicy, pageAntiCheat, pageLibrary, pageLog, pageSettings, pageAbout;
@@ -88,9 +89,9 @@ namespace PaviseApp
         private const int ContentX = 26, ContentW = PageW - ContentX * 2;
         private const int ScrollContentW = PageW - 40 - 12 - 20;
 
-        public PanelForm(Tamer t, GameMode gm, ScreenService screenService, MonitorService monitorService, Icon icon, bool isElevated)
+        public PanelForm(Tamer t, GameMode gm, ScreenService screenService, MonitorService monitorService, Icon icon, bool isElevated, CrosshairService crosshairService = null)
         {
-            tamer = t; gameMode = gm; screen = screenService; monitor = monitorService; elevated = isElevated; appIcon = (Icon)icon.Clone();
+            tamer = t; gameMode = gm; screen = screenService; monitor = monitorService; crosshair = crosshairService; elevated = isElevated; appIcon = (Icon)icon.Clone();
             visualMode = gameMode.ActivePreset; visualEnabled = gameMode.Enabled;
             Theme.SetMode(visualMode, false);
             if (screen != null) screen.Changed += OnScreenServiceChanged;

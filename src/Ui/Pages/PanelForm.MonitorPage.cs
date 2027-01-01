@@ -49,17 +49,23 @@ namespace PaviseApp
             btnHud.Click += delegate { OnMonitorHud(); };
             bar.Controls.Add(btnHud);
 
+            var btnCrosshair = new PillButton("准星", BtnKind.Normal);
+            btnCrosshair.Bg = Theme.Card;
+            btnCrosshair.SetBounds(Theme.S(412), Theme.S(10), Theme.S(74), Theme.S(34));
+            btnCrosshair.Click += delegate { OnCrosshairSettings(); };
+            bar.Controls.Add(btnCrosshair);
+
             swMonitorOnlyRunning = new Toggle();
-            swMonitorOnlyRunning.SetBounds(Theme.S(416), Theme.S(15), Theme.S(150), Theme.S(24));
+            swMonitorOnlyRunning.SetBounds(Theme.S(494), Theme.S(15), Theme.S(140), Theme.S(24));
             swMonitorOnlyRunning.Bg = Theme.Card; swMonitorOnlyRunning.ForeColor = Theme.Dim;
             swMonitorOnlyRunning.Font = Theme.UI(8.4f, false); swMonitorOnlyRunning.Text = "只显示运行中";
             swMonitorOnlyRunning.SetSilently(monitor == null || monitor.ShowOnlyRunning);
             swMonitorOnlyRunning.CheckedChanged += OnMonitorOnlyRunningToggle;
             bar.Controls.Add(swMonitorOnlyRunning);
 
-            lblMonitorSummary = CardLabel(bar, "", 580, 8, 342, 18, 8.3f, true, Theme.Dim);
+            lblMonitorSummary = CardLabel(bar, "", 642, 8, 280, 18, 8.3f, true, Theme.Dim);
             lblMonitorSummary.TextAlign = ContentAlignment.MiddleRight;
-            lblMonitorFrameSource = CardLabel(bar, "", 580, 27, 342, 17, 7.7f, false, Theme.Faint);
+            lblMonitorFrameSource = CardLabel(bar, "", 642, 27, 280, 17, 7.7f, false, Theme.Faint);
             lblMonitorFrameSource.TextAlign = ContentAlignment.MiddleRight;
             lblMonitorFrameSource.AutoEllipsis = true;
 
@@ -153,6 +159,18 @@ namespace PaviseApp
                 dlg.ShowDialog(this);
             }
             RefreshMonitorDetail();
+        }
+
+        private void OnCrosshairSettings()
+        {
+            if (crosshair == null) return;
+            using (var dlg = new CrosshairDialog(crosshair.GetSettings(), delegate(CrosshairSettings next)
+            {
+                return crosshair.ApplySettings(next);
+            }))
+            {
+                dlg.ShowDialog(this);
+            }
         }
 
         private void OnMonitorOnlyRunningToggle(object sender, EventArgs e)

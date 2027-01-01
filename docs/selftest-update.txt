@@ -32,16 +32,16 @@ PASS update.stageValid
 PASS update.stageFiles
 PASS update.stageRejectsTraversal  [解压更新包失败：更新包包含无效路径 ../evil.txt]
 PASS update.stageRejectsMissingExe  [更新包根目录缺少 LumenGuard.exe，请直接把程序文件放在压缩包根目录]
-PASS update.stageRejectsWrongExe  [更新包版本与发布版本不一致（程序 未知，发布 1.11.3）]
+PASS update.stageRejectsWrongExe  [更新包版本与发布版本不一致（程序 未知，发布 1.11.4）]
 PASS update.downloadSuccess
 PASS update.downloadHash
-PASS update.downloadProgress  [seen=472483/472483 size=472483]
+PASS update.downloadProgress  [seen=479924/479924 size=479924]
 PASS update.downloadRejectsHash  [所有下载线路都失败（127.0.0.1：SHA-256 校验不匹配）]
 -- 自动更新 替换与回滚 --
 PASS update.applyOk
 PASS update.applyFiles
 PASS update.applyBackup
-PASS update.rollbackDetectsFailure  [替换更新文件失败：文件“C:\Users\Administrator\AppData\Local\Temp\LumenGuardUpdateTest_26308\update-ws\test-install-fail\zz-locked.txt”正由另一进程使用，因此该进程无法访问此文件。；已还原旧版本]
+PASS update.rollbackDetectsFailure  [替换更新文件失败：文件“C:\Users\Administrator\AppData\Local\Temp\LumenGuardUpdateTest_7572\update-ws\test-install-fail\zz-locked.txt”正由另一进程使用，因此该进程无法访问此文件。；已还原旧版本]
 PASS update.rollbackRestores
 PASS update.planRejectsOutside
 -- 自动更新 独立更新器进程 --

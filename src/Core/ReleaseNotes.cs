@@ -37,6 +37,13 @@ namespace PaviseApp
 
         public static readonly ReleaseNote[] All = new[]
         {
+            new ReleaseNote("1.11.4", "2027-01-02", new[]
+            {
+                new[]{ "新增屏幕准星 在性能监视页工具栏点击准星进行设置" },
+                new[]{ "准星支持十字与圆点 颜色 大小 十字粗细 透明度 水平与垂直位置均可自定义" },
+                new[]{ "全局热键控制准星显示与隐藏 按一下显示 再按一下隐藏 默认 Ctrl+Alt+X 可重新录制" },
+                new[]{ "准星始终置顶 鼠标穿透 不抢焦点 启动时默认隐藏 配置保存到 crosshair.json" },
+            }),
             new ReleaseNote("1.11.3", "2027-01-02", new[]
             {
                 new[]{ "悬浮窗新增文字颜色设置 可任选颜色 默认浅色" },
