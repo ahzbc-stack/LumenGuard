@@ -2,6 +2,9 @@
 
 Windows 游戏资源调度、屏幕伽马调节与进程性能监视工具：把 Pavise 的游戏守护能力、GammaPal 的屏幕调节能力，以及只针对已添加软件、可在软件窗口内悬浮显示的性能监视合并到一套 C# WinForms 界面、一个托盘图标和一个后台进程中。当前版本 **1.11.0**。
 
+> **下载安装包**：[LumenGuard-win64.zip](https://github.com/ahzbc-stack/LumenGuard/releases/latest/download/LumenGuard-win64.zip) · [SHA-256 校验文件](https://github.com/ahzbc-stack/LumenGuard/releases/latest/download/LumenGuard-win64.zip.sha256)  
+> 这是编译好的程序压缩包，不是源码。不要使用仓库页的 **Code → Download ZIP** 或 Release 里的 **Source code (zip)**，那些是 GitHub 自动打包的源代码。
+
 > **修改版声明**：LumenGuard 是基于 **Pavise 1.7.1**（作者 bdth）源码的独立修改版，并集成了 **GammaPal** 的屏幕调节功能。本版使用全新的名称和图标，不代表原作者发布，也不以上游作者或官方群名义提供支持。完整的修改者、修改内容与许可义务见 [NOTICE.md](NOTICE.md)。Pavise 许可协议**禁止销售**本软件及其修改版。
 
 ![LumenGuard 显示调节页](docs/guide-screen.png)
