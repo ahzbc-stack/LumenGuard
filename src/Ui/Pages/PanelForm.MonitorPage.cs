@@ -145,9 +145,9 @@ namespace PaviseApp
         private void OnMonitorHud()
         {
             if (monitor == null) return;
-            using (var dlg = new MonitorHudDialog(monitor.GetHudOptions(), delegate(bool enabled, int corner, int columns, int fontSize, int opacity, int offsetX, int offsetY)
+            using (var dlg = new MonitorHudDialog(monitor.GetHudOptions(), delegate(bool enabled, int corner, int columns, int fontSize, int opacity, int offsetX, int offsetY, int textColor)
             {
-                if (monitor != null) monitor.SetHudOptions(enabled, corner, columns, fontSize, opacity, offsetX, offsetY);
+                if (monitor != null) monitor.SetHudOptions(enabled, corner, columns, fontSize, opacity, offsetX, offsetY, textColor);
             }))
             {
                 dlg.ShowDialog(this);

@@ -158,7 +158,8 @@ namespace PaviseApp
             for (int i = 0; i < fields.Count; i++) lineTexts.Add(MonitorFieldCatalog.RowText(fields[i], snap));
             columns = Math.Max(1, cols);
             int opacity = opt.OpacityPercent < 20 ? 20 : (opt.OpacityPercent > 100 ? 100 : opt.OpacityPercent);
-            string sig = string.Join("|", lineTexts.ToArray()) + "|" + columns + "|" + fi + "|" + opacity;
+            Color textColor = Color.FromArgb(MonitorSettings.NormalizeHudTextColor(opt.TextColor));
+            string sig = string.Join("|", lineTexts.ToArray()) + "|" + columns + "|" + fi + "|" + opacity + "|" + textColor.ToArgb();
             if (sig == lastSignature && surface != null) return false;
             lastSignature = sig;
             int colW = 1, rowH = 18;
@@ -190,8 +191,12 @@ namespace PaviseApp
                 g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
                 int alpha = opacity * 255 / 100;
                 int shadowAlpha = alpha * 190 / 255;
-                using (var shadow = new SolidBrush(Color.FromArgb(shadowAlpha, 0, 0, 0)))
-                using (var ink = new SolidBrush(Color.FromArgb(alpha, 246, 248, 252)))
+                double luminance = textColor.R * 0.299 + textColor.G * 0.587 + textColor.B * 0.114;
+                Color shadowColor = luminance < 110.0
+                    ? Color.FromArgb(shadowAlpha, 255, 255, 255)
+                    : Color.FromArgb(shadowAlpha, 0, 0, 0);
+                using (var shadow = new SolidBrush(shadowColor))
+                using (var ink = new SolidBrush(Color.FromArgb(alpha, textColor.R, textColor.G, textColor.B)))
                 {
                     for (int i = 0; i < lineTexts.Count; i++)
                     {

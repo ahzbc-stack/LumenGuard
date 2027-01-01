@@ -30,6 +30,7 @@ LumenGuard 重制项目（由委托用户发起，具体修改由 DSH 的 AI 编
 16. 1.11.0 修改：新增自动更新模块 `src/Platform/UpdateChecker.cs`、`src/Platform/UpdateInstaller.cs`、`src/Platform/UpdateSelfTest.cs` 与 `src/Ui/UpdateDialog.cs`。客户端读取程序目录的 `update-source.json`，优先请求自己 GitHub 仓库的 Releases API（不可用时回退到 Releases 页面重定向），下载前核对 SHA-256 并限制更新包路径与体积；更新时由当前程序复制出的临时更新器等待旧进程退出，备份被覆盖文件后替换并重启，任一步失败会还原旧版并重新启动。托盘气泡、关于页与反馈弹窗提供发现新版本、下载进度、安装与结果提示；版本号、更新说明、打包脚本与 README 同步更新。
 17. 1.11.1 修改：版本说明仅保留 LumenGuard 自己的版本记录，移除旧版历史说明；关于页与帮助弹窗改为 LumenGuard 项目仓库、问题反馈与版本入口，不再展示原项目作者联系方式；清理源码、构建脚本和界面中重复的个人标识。本许可要求的版权声明、作者信息与上游来源仍完整保留在 `LICENSE`、本文件及程序集版权字段中。
 18. 1.11.2 修改：修复当前帧率受 PresentMon 控制台输出攒批送达影响而出现虚假尖峰、低谷和短暂显示 `—` 的问题；`FrameAccumulator` 改用 PresentMon 的 `TimeInSeconds` 呈现时间戳统计最近 1 秒窗口，控制台数据到达时间仅用于判断超过 5 秒没有新帧。`MonitorService` 与 `PresentMonSource` 的帧回调同步传递呈现时间，自测新增呈现时间戳、攒批送达和过期窗口用例；平均 FPS、Low 帧与帧时间的计算没有改变。
+19. 1.11.3 修改：悬浮窗新增可自定义文字颜色，`monitor.json` 增加 `HudTextColor` 字段，旧配置和非法值回退为默认浅色；悬浮窗设置对话框增加颜色选择按钮、实时预览和透明度联动，文字阴影根据颜色明暗自动选择深色或浅色。悬浮窗渲染、配置读写、设置页回调与自测同步更新。
 
 ## 分发与许可义务
 

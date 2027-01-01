@@ -37,6 +37,13 @@ namespace PaviseApp
 
         public static readonly ReleaseNote[] All = new[]
         {
+            new ReleaseNote("1.11.3", "2027-01-02", new[]
+            {
+                new[]{ "悬浮窗新增文字颜色设置 可任选颜色 默认浅色" },
+                new[]{ "悬浮窗设置新增实时颜色预览 调整文字透明度时预览同步更新" },
+                new[]{ "悬浮窗文字阴影按颜色明暗自动选择深色或浅色 深色文字在亮背景上更清晰" },
+                new[]{ "文字颜色保存到 monitor.json 旧配置自动使用默认浅色" },
+            }),
             new ReleaseNote("1.11.2", "2027-01-02", new[]
             {
                 new[]{ "修复当前帧率在画面稳定时偶尔跳到 200 多 掉到几十 并短暂显示 — 的问题" },

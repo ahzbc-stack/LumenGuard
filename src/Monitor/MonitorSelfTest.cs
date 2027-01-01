@@ -89,6 +89,8 @@ namespace PaviseApp
             string path = Path.Combine(dir, "monitor-store.json");
             var st = new MonitorSettings();
             st.ShowOnlyRunning = false;
+            int customColor = unchecked((int)0xFF33CCFF);
+            st.HudTextColor = customColor;
             st.SetFields(new[] { MetricField.Gpu, MetricField.AvgFps, MetricField.MemoryMb });
             var e1 = new MonitorEntry(); e1.Id = "id1"; e1.Name = "Game A"; e1.Path = "C:\\Temp\\GameA.exe"; e1.ExcludeChildren = true;
             var e2 = new MonitorEntry(); e2.Name = "Dup"; e2.Path = "C:\\Temp\\GameA.exe";
@@ -97,6 +99,7 @@ namespace PaviseApp
             ScreenSelfTest.Check("monitorStore.save", MonitorStore.Save(path, st) && File.Exists(path));
             MonitorSettings loaded = MonitorStore.Load(path);
             ScreenSelfTest.Check("monitorStore.options", !loaded.ShowOnlyRunning && loaded.Entries.Count == 2);
+            ScreenSelfTest.Check("monitorStore.hudColor", loaded.HudTextColor == customColor, loaded.HudTextColor.ToString("X8"));
             ScreenSelfTest.Check("monitorStore.fieldsOrder", loaded.GetFields().Count == 3 && loaded.GetFields()[0] == MetricField.Gpu && loaded.GetFields()[2] == MetricField.MemoryMb);
             ScreenSelfTest.Check("monitorStore.entryFlags", loaded.Entries[0].Id == "id1" && !loaded.Entries[0].IncludeChildren && loaded.Entries[1].IncludeChildren && loaded.Entries[1].Id.Length > 0);
             string bad = Path.Combine(dir, "monitor-bad.json"); File.WriteAllText(bad, "not json");
@@ -104,7 +107,8 @@ namespace PaviseApp
             string v1path = Path.Combine(dir, "monitor-v1.json");
             File.WriteAllText(v1path, "{\"Version\":1,\"Entries\":[],\"Fields\":[0,1,2,4],\"ShowOnlyRunning\":true}");
             MonitorSettings v1 = MonitorStore.Load(v1path);
-            ScreenSelfTest.Check("monitorStore.v1HudDefaults", v1.Version == 2 && !v1.DisableHud && v1.HudCorner == 1 && v1.HudColumns == 2 && v1.HudFontSize == 1 && v1.HudOpacityPercent == 82 && v1.HudOffsetX == 18 && v1.HudOffsetY == 18, "version=" + v1.Version + " corner=" + v1.HudCorner + " opacity=" + v1.HudOpacityPercent);
+            ScreenSelfTest.Check("monitorStore.v1HudDefaults", v1.Version == 2 && !v1.DisableHud && v1.HudCorner == 1 && v1.HudColumns == 2 && v1.HudFontSize == 1 && v1.HudOpacityPercent == 82 && v1.HudOffsetX == 18 && v1.HudOffsetY == 18 && v1.HudTextColor == MonitorSettings.DefaultHudTextColor, "version=" + v1.Version + " corner=" + v1.HudCorner + " opacity=" + v1.HudOpacityPercent);
+            ScreenSelfTest.Check("monitorStore.hudColorDefault", MonitorSettings.NormalizeHudTextColor(0) == MonitorSettings.DefaultHudTextColor && MonitorSettings.NormalizeHudTextColor(0x0033CCFF) == customColor);
         }
 
         private static void TestPresentMonParser()
@@ -148,13 +152,13 @@ namespace PaviseApp
             svc.ResetFields();
             ScreenSelfTest.Check("monitorPreview.resetFields", svc.GetFields().Count == 4 && svc.GetFields()[0] == MetricField.Cpu);
             MonitorHudOptions ho = svc.GetHudOptions();
-            ScreenSelfTest.Check("hud.defaults", ho.Enabled && ho.Corner == 1 && ho.Columns == 2 && ho.FontSize == 1 && ho.OpacityPercent == 82 && ho.OffsetX == 18 && ho.OffsetY == 18);
-            svc.SetHudOptions(false, 9, 5, 9, 5, -3, 999);
+            ScreenSelfTest.Check("hud.defaults", ho.Enabled && ho.Corner == 1 && ho.Columns == 2 && ho.FontSize == 1 && ho.OpacityPercent == 82 && ho.OffsetX == 18 && ho.OffsetY == 18 && ho.TextColor == MonitorSettings.DefaultHudTextColor);
+            svc.SetHudOptions(false, 9, 5, 9, 5, -3, 999, 0);
             ho = svc.GetHudOptions();
-            ScreenSelfTest.Check("hud.clamped", !ho.Enabled && ho.Corner == 1 && ho.Columns == 2 && ho.FontSize == 1 && ho.OpacityPercent == 35 && ho.OffsetX == 0 && ho.OffsetY == 200);
-            svc.SetHudOptions(true, 3, 1, 2, 60, 24, 30);
+            ScreenSelfTest.Check("hud.clamped", !ho.Enabled && ho.Corner == 1 && ho.Columns == 2 && ho.FontSize == 1 && ho.OpacityPercent == 35 && ho.OffsetX == 0 && ho.OffsetY == 200 && ho.TextColor == MonitorSettings.DefaultHudTextColor);
+            svc.SetHudOptions(true, 3, 1, 2, 60, 24, 30, unchecked((int)0xFFFF3B30));
             ho = svc.GetHudOptions();
-            ScreenSelfTest.Check("hud.custom", ho.Enabled && ho.Corner == 3 && ho.Columns == 1 && ho.FontSize == 2 && ho.OpacityPercent == 60 && ho.OffsetX == 24 && ho.OffsetY == 30);
+            ScreenSelfTest.Check("hud.custom", ho.Enabled && ho.Corner == 3 && ho.Columns == 1 && ho.FontSize == 2 && ho.OpacityPercent == 60 && ho.OffsetX == 24 && ho.OffsetY == 30 && ho.TextColor == unchecked((int)0xFFFF3B30));
             List<string> dummy = new List<string>(); dummy.Add("C:\\Windows\\System32\\dwm.exe");
             ScreenSelfTest.Check("monitorPreview.noWrites", svc.AddPaths(dummy) == 0 && !File.Exists(Path.Combine(dir, "monitor-ui.json")));
             svc.Dispose();
@@ -225,10 +229,10 @@ namespace PaviseApp
         {
             ScreenSelfTest.Section("悬浮窗设置对话框");
             var start = new MonitorHudOptions(); MonitorHudOptions captured = null;
-            using (var dlg = new MonitorHudDialog(start, delegate(bool enabled, int corner, int columns, int fontSize, int opacity, int ox, int oy)
+            using (var dlg = new MonitorHudDialog(start, delegate(bool enabled, int corner, int columns, int fontSize, int opacity, int ox, int oy, int textColor)
             {
                 captured = new MonitorHudOptions(); captured.Enabled = enabled; captured.Corner = corner; captured.Columns = columns;
-                captured.FontSize = fontSize; captured.OpacityPercent = opacity; captured.OffsetX = ox; captured.OffsetY = oy;
+                captured.FontSize = fontSize; captured.OpacityPercent = opacity; captured.OffsetX = ox; captured.OffsetY = oy; captured.TextColor = textColor;
             }))
             {
                 dlg.StartPosition = FormStartPosition.Manual; dlg.Location = new Point(-20000, -20000); dlg.ShowInTaskbar = false;
@@ -240,8 +244,9 @@ namespace PaviseApp
                 ((ScreenSliderRow)FieldOf(dlg, "opacityRow")).SetValueSilently(60);
                 ((ScreenSliderRow)FieldOf(dlg, "offsetXRow")).SetValueSilently(24);
                 ((ScreenSliderRow)FieldOf(dlg, "offsetYRow")).SetValueSilently(30);
+                SetField(dlg, "selectedColor", Color.FromArgb(255, 51, 204, 255));
                 InvokePrivate(dlg, "Save"); Application.DoEvents();
-                ScreenSelfTest.Check("hudDialog.collectsOptions", captured != null && captured.Enabled && captured.Corner == 3 && captured.Columns == 1 && captured.FontSize == 2 && captured.OpacityPercent == 60 && captured.OffsetX == 24 && captured.OffsetY == 30);
+                ScreenSelfTest.Check("hudDialog.collectsOptions", captured != null && captured.Enabled && captured.Corner == 3 && captured.Columns == 1 && captured.FontSize == 2 && captured.OpacityPercent == 60 && captured.OffsetX == 24 && captured.OffsetY == 30 && captured.TextColor == unchecked((int)0xFF33CCFF), captured == null ? "null" : captured.TextColor.ToString("X8"));
                 dlg.Close();
             }
         }

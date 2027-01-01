@@ -19,7 +19,7 @@ namespace PaviseApp
     internal static class App
     {
         public const string DisplayName = "LUMENGUARD";
-        public const string Version = "1.11.2";
+        public const string Version = "1.11.3";
         public const string EditionName = "LumenGuard 集成版";
         public static string VersionTag { get { return "v" + Version; } }
     }
@@ -182,6 +182,28 @@ namespace PaviseApp
                 });
                 demo.ReleasePageUrl = "https://github.com/OWNER/LumenGuard/releases/tag/v1.11.0";
                 using (var dlg = new UpdateDialog(demo))
+                {
+                    dlg.StartPosition = FormStartPosition.Manual;
+                    dlg.ShowInTaskbar = false;
+                    dlg.Location = new Point(-20000, -20000);
+                    dlg.Show();
+                    Application.DoEvents();
+                    using (var bmp = new Bitmap(dlg.ClientSize.Width, dlg.ClientSize.Height))
+                    {
+                        dlg.DrawToBitmap(bmp, new Rectangle(0, 0, bmp.Width, bmp.Height));
+                        bmp.Save(args[1], System.Drawing.Imaging.ImageFormat.Png);
+                    }
+                }
+                return;
+            }
+
+            if (args.Length >= 2 && args[0] == "--shot-hud")
+            {
+                Dpi.Init(); Paths.Init(); Lang.Init();
+                Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false);
+                var hudDemo = new MonitorHudOptions();
+                hudDemo.TextColor = unchecked((int)0xFFFFD166);
+                using (var dlg = new MonitorHudDialog(hudDemo, delegate(bool en, int c, int cols, int fs, int op, int ox, int oy, int color) { }))
                 {
                     dlg.StartPosition = FormStartPosition.Manual;
                     dlg.ShowInTaskbar = false;

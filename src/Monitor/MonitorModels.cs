@@ -188,6 +188,15 @@ namespace PaviseApp
         [DataMember] public int HudOpacityPercent { get; set; }
         [DataMember] public int HudOffsetX { get; set; }
         [DataMember] public int HudOffsetY { get; set; }
+        [DataMember] public int HudTextColor { get; set; }
+
+        public const int DefaultHudTextColor = unchecked((int)0xFFF6F8FC);
+
+        public static int NormalizeHudTextColor(int color)
+        {
+            if (color == 0) return DefaultHudTextColor;
+            return color | unchecked((int)0xFF000000);
+        }
 
         public MonitorSettings()
         {
@@ -196,6 +205,7 @@ namespace PaviseApp
             Fields = new List<int>();
             ShowOnlyRunning = true;
             DisableHud = false; HudCorner = 1; HudColumns = 2; HudFontSize = 1; HudOpacityPercent = 82; HudOffsetX = 18; HudOffsetY = 18;
+            HudTextColor = DefaultHudTextColor;
             foreach (MetricField f in MonitorFieldCatalog.DefaultFields()) Fields.Add((int)f);
         }
 
@@ -231,6 +241,7 @@ namespace PaviseApp
             {
                 DisableHud = false; HudCorner = 1; HudColumns = 2; HudFontSize = 1;
                 HudOpacityPercent = 82; HudOffsetX = 18; HudOffsetY = 18;
+                HudTextColor = DefaultHudTextColor;
             }
             Version = 2;
             if (Entries == null) Entries = new List<MonitorEntry>();
@@ -269,6 +280,7 @@ namespace PaviseApp
             if (HudOpacityPercent < 35) HudOpacityPercent = 35; else if (HudOpacityPercent > 100) HudOpacityPercent = 100;
             if (HudOffsetX < 0) HudOffsetX = 0; else if (HudOffsetX > 200) HudOffsetX = 200;
             if (HudOffsetY < 0) HudOffsetY = 0; else if (HudOffsetY > 200) HudOffsetY = 200;
+            HudTextColor = NormalizeHudTextColor(HudTextColor);
         }
     }
 
@@ -276,9 +288,11 @@ namespace PaviseApp
     {
         public bool Enabled;
         public int Corner, Columns, FontSize, OpacityPercent, OffsetX, OffsetY;
+        public int TextColor;
         public MonitorHudOptions()
         {
             Enabled = true; Corner = 1; Columns = 2; FontSize = 1; OpacityPercent = 82; OffsetX = 18; OffsetY = 18;
+            TextColor = MonitorSettings.DefaultHudTextColor;
         }
     }
 

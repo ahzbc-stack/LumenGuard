@@ -142,11 +142,12 @@ namespace PaviseApp
                 o.Enabled = !settings.DisableHud;
                 o.Corner = settings.HudCorner; o.Columns = settings.HudColumns; o.FontSize = settings.HudFontSize;
                 o.OpacityPercent = settings.HudOpacityPercent; o.OffsetX = settings.HudOffsetX; o.OffsetY = settings.HudOffsetY;
+                o.TextColor = settings.HudTextColor;
                 return o;
             }
         }
 
-        public void SetHudOptions(bool enabled, int corner, int columns, int fontSize, int opacityPercent, int offsetX, int offsetY)
+        public void SetHudOptions(bool enabled, int corner, int columns, int fontSize, int opacityPercent, int offsetX, int offsetY, int textColor)
         {
             lock (sync)
             {
@@ -157,6 +158,7 @@ namespace PaviseApp
                 settings.HudOpacityPercent = opacityPercent < 35 ? 35 : (opacityPercent > 100 ? 100 : opacityPercent);
                 settings.HudOffsetX = offsetX < 0 ? 0 : (offsetX > 200 ? 200 : offsetX);
                 settings.HudOffsetY = offsetY < 0 ? 0 : (offsetY > 200 ? 200 : offsetY);
+                settings.HudTextColor = MonitorSettings.NormalizeHudTextColor(textColor);
                 settings.Version = 2;
             }
             SaveSettings(); RaiseChanged();
@@ -255,6 +257,7 @@ namespace PaviseApp
                 copy.DisableHud = settings.DisableHud;
                 copy.HudCorner = settings.HudCorner; copy.HudColumns = settings.HudColumns; copy.HudFontSize = settings.HudFontSize;
                 copy.HudOpacityPercent = settings.HudOpacityPercent; copy.HudOffsetX = settings.HudOffsetX; copy.HudOffsetY = settings.HudOffsetY;
+                copy.HudTextColor = settings.HudTextColor;
                 copy.SetFields(settings.GetFields());
                 for (int i = 0; i < settings.Entries.Count; i++)
                 {
