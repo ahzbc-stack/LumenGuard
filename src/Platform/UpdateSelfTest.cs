@@ -90,6 +90,7 @@ namespace PaviseApp
                 TestConfigAndVersions(dir);
                 TestReleaseParsing();
                 TestReleaseNotesFeed();
+                TestReleaseNotesCache(workspace);
                 TestPackageAndDownload(workspace);
                 TestApplyAndRollback(workspace);
                 TestHelperProcess(workspace);
@@ -256,6 +257,61 @@ namespace PaviseApp
             string[] plain = ReleaseNotesFeed.ToPlainItems("> 下载安装包 [LumenGuard-win64.zip](x)\n> 校验文件 [sha](x)\n- **粗体** [文字](https://x)\n1. 编号\n---\n```\n");
             Check("notesFeed.cleanup", plain.Length == 2 && plain[0] == "• 粗体 文字" && plain[1] == "• 编号", string.Join(" | ", plain));
             Check("notesFeed.empty", ReleaseNotesFeed.BuildNotes(null).Length == 0 && ReleaseNotesFeed.ToPlainItems(null).Length == 0);
+        }
+
+        private static void TestReleaseNotesCache(string dir)
+        {
+            Section("自动更新 版本说明本地缓存");
+            string path = Path.Combine(dir, "release-notes.json");
+            try { if (File.Exists(path)) File.Delete(path); } catch { }
+
+            var r1 = new GitHubReleaseData();
+            r1.TagName = "v9.9.9"; r1.PublishedAt = "2027-01-02T12:00:00+08:00";
+            r1.Body = "### 本次更新\n- 缓存 **成功**";
+            var draft = new GitHubReleaseData(); draft.TagName = "v9.9.8"; draft.Draft = true; draft.Body = "- 草稿";
+            var empty = new GitHubReleaseData(); empty.TagName = "v9.9.7"; empty.Body = "";
+
+            ReleaseNotesCache.SaveReleases(path, new[] { r1, draft, empty });
+            ReleaseNote[] loaded = ReleaseNotesCache.Load(path);
+            Check("notesCache.roundTrip", loaded.Length == 1 && loaded[0].Tag == "v9.9.9" && loaded[0].Item(0) == "本次更新" && loaded[0].Item(1) == "• 缓存 成功" && File.Exists(path), "count=" + loaded.Length);
+
+            ReleaseNote[] initial = ReleaseNotesDialog.InitialNotes(path);
+            Check("notesCache.overridesBuiltIn", initial.Length == 1 && initial[0].Tag == "v9.9.9", "count=" + initial.Length);
+            ReleaseNote[] builtIn = ReleaseNotesDialog.InitialNotes(Path.Combine(dir, "missing-release-notes.json"));
+            Check("notesCache.fallbackBuiltIn", ReferenceEquals(builtIn, ReleaseNotes.All), "count=" + builtIn.Length);
+
+            var newer = new GitHubReleaseData(); newer.TagName = "v9.9.10"; newer.PublishedAt = "2027-01-03T12:00:00+08:00"; newer.Body = "- 联网获取的新说明";
+            ReleaseNotesCache.SaveReleases(path, new[] { newer });
+            loaded = ReleaseNotesCache.Load(path);
+            Check("notesCache.overwrite", loaded.Length == 1 && loaded[0].Tag == "v9.9.10" && loaded[0].Item(0) == "• 联网获取的新说明", "count=" + loaded.Length + " tag=" + (loaded.Length > 0 ? loaded[0].Tag : ""));
+
+            // 空列表或只有草稿时，不能把之前成功的缓存清空。
+            ReleaseNotesCache.SaveReleases(path, new[] { draft, empty });
+            loaded = ReleaseNotesCache.Load(path);
+            Check("notesCache.emptySaveKeeps", loaded.Length == 1 && loaded[0].Tag == "v9.9.10", "count=" + loaded.Length);
+
+            var info = new UpdateInfo();
+            info.Ok = true; info.Latest = "v9.9.11"; info.PublishedAt = "2027-02-03T12:00:00+08:00";
+            info.Notes = "## 更新检查拿到的新版本说明\n- 第一条";
+            ReleaseNotesCache.MergeLatest(path, info);
+            loaded = ReleaseNotesCache.Load(path);
+            Check("notesCache.mergeLatest", loaded.Length == 2 && loaded[0].Tag == "v9.9.11" && loaded[0].Item(0) == "更新检查拿到的新版本说明" && loaded[1].Tag == "v9.9.10", string.Join(" | ", new[] { loaded.Length > 0 ? loaded[0].Tag : "", loaded.Length > 1 ? loaded[1].Tag : "" }));
+
+            // 同一个版本再次检查到更新后的 GitHub 说明时，应替换旧内容而不是重复追加。
+            info.PublishedAt = "2027-02-04T12:00:00+08:00";
+            info.Notes = "- 重新编辑后的说明";
+            ReleaseNotesCache.MergeLatest(path, info);
+            loaded = ReleaseNotesCache.Load(path);
+            Check("notesCache.mergeEdited", loaded.Length == 2 && loaded[0].Tag == "v9.9.11" && loaded[0].Item(0) == "• 重新编辑后的说明" && loaded[1].Tag == "v9.9.10", "count=" + loaded.Length + " first=" + (loaded.Length > 0 ? loaded[0].Item(0) : ""));
+
+            var failed = new UpdateInfo(); failed.Ok = false; failed.Latest = "v0.0.1"; failed.Notes = "- 失败结果";
+            ReleaseNotesCache.MergeLatest(path, failed);
+            loaded = ReleaseNotesCache.Load(path);
+            Check("notesCache.failedUpdateIgnored", loaded.Length == 2 && loaded[0].Tag == "v9.9.11" && loaded[0].Item(0) == "• 重新编辑后的说明", "count=" + loaded.Length);
+
+            File.WriteAllText(path, "not-json", Encoding.UTF8);
+            loaded = ReleaseNotesCache.Load(path);
+            Check("notesCache.invalidJson", loaded.Length == 0, "count=" + loaded.Length);
         }
 
         private static void TestPackageAndDownload(string workspace)

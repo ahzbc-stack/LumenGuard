@@ -46,7 +46,8 @@ namespace PaviseApp
             "LumenGuard.games.txt", "LumenGuard.whitelist.txt", "LumenGuard.targets.txt",
             "LumenGuard.autoignore.txt", GameProfileStore.FileName,
             "LumenGuard.log", "LumenGuard.log.old", "crash.log", "LumenGuard.preview.log",
-            "LumenGuard.freeze.state", SuppressionCore.StateFileName, "screen.json", "monitor.json", "crosshair.json"
+            "LumenGuard.freeze.state", SuppressionCore.StateFileName, "screen.json", "monitor.json", "crosshair.json",
+            "release-notes.json"
         };
 
         private static void Step(string name, Func<bool> restore, List<string> failed)

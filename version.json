@@ -1,5 +1,5 @@
 {
-  "version": "1.11.5",
+  "version": "1.11.6",
   "url": "https://github.com/ahzbc-stack/LumenGuard/releases/latest",
   "mirror": "",
   "note": "版本元数据备用文件。自动更新实际读取 update-source.json 中配置的 GitHub 仓库 ahzbc-stack/LumenGuard。"

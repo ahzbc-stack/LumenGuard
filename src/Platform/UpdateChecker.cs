@@ -56,6 +56,7 @@ namespace PaviseApp
         public string Error;
         public string Source;
         public string ReleasePageUrl;
+        public string PublishedAt;
 
         public bool CanInstall
         {
@@ -296,6 +297,7 @@ namespace PaviseApp
                 info.Ok = true;
                 info.Latest = release.TagName.Trim();
                 info.Notes = release.Body ?? "";
+                info.PublishedAt = release.PublishedAt ?? "";
                 info.Source = "GitHub Releases";
                 string page = string.IsNullOrWhiteSpace(release.HtmlUrl) ? cfg.ReleasesUrl : release.HtmlUrl.Trim();
                 info.ReleasePageUrl = IsTrustedDownloadUrl(page) ? page : cfg.ReleasesUrl;

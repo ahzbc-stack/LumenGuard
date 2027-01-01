@@ -43,6 +43,13 @@ namespace PaviseApp
 
         public static readonly ReleaseNote[] All = new[]
         {
+            new ReleaseNote("1.11.6", "2027-01-02", new[]
+            {
+                new[]{ "联网成功取得的 GitHub 版本说明会完整保存到 release-notes.json 以后优先显示这份缓存" },
+                new[]{ "离线 限流或读取失败时先显示上次成功缓存的 GitHub 版本说明 只有从未联网取得过才显示内置说明" },
+                new[]{ "每次检查更新成功以及开始安装更新前 都会把最新版本的 GitHub 说明写入缓存 升级后离线启动也能看到新版本说明" },
+                new[]{ "同一个版本的说明再次从 GitHub 获取时会覆盖旧内容 清除全部配置时一并清除版本说明缓存" },
+            }),
             new ReleaseNote("1.11.5", "2027-01-02", new[]
             {
                 new[]{ "版本说明改为打开时从 GitHub Releases 实时读取 每个已发布版本一张卡片" },

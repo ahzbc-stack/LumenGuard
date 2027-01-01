@@ -21,7 +21,7 @@ namespace PaviseApp
         private static readonly string[] DataFiles =
         {
             "LumenGuard.games.txt", GameProfileStore.FileName, "LumenGuard.whitelist.txt", "LumenGuard.targets.txt",
-            "LumenGuard.log", "crash.log", "screen.json", "monitor.json", "crosshair.json",
+            "LumenGuard.log", "crash.log", "screen.json", "monitor.json", "crosshair.json", "release-notes.json",
             "LumenGuard.freeze.state", SuppressionCore.StateFileName
         };
 

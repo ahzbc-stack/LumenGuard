@@ -19,7 +19,7 @@ namespace PaviseApp
     internal static class App
     {
         public const string DisplayName = "LUMENGUARD";
-        public const string Version = "1.11.5";
+        public const string Version = "1.11.6";
         public const string EditionName = "LumenGuard 集成版";
         public static string VersionTag { get { return "v" + Version; } }
     }
@@ -653,6 +653,13 @@ namespace PaviseApp
                     updTimer.Interval = updateCheckIntervalMs;
                 UpdateService.CheckAsync(delegate(UpdateInfo r)
                 {
+                    if (r.Ok)
+                    {
+                        // 每次成功联网检查都把当前最新版本的 GitHub 说明写入缓存，
+                        // 这样更新后首次启动即使离线，也有新版本的说明。
+                        try { ReleaseNotesCache.MergeLatest(r); }
+                        catch (Exception ex) { Logger.LogFailure("更新版本说明缓存失败", ex); }
+                    }
                     if (r.Ok && r.Newer)
                     {
                         UpdateState.Remember(r);

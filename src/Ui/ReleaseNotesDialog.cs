@@ -1,4 +1,4 @@
-// 文件用途 展示版本说明 优先读取 GitHub Releases 离线回退内置说明
+// 文件用途 展示版本说明 优先读取 GitHub 缓存 离线回退内置说明
 
 using System;
 using System.Drawing;
@@ -67,8 +67,21 @@ namespace PaviseApp
 
             Controls.AddRange(new Control[] { title, lblClose, note, scroll, btnRepo, btnClose });
             MouseDown += DragMove;
-            LoadNotes(ReleaseNotes.All);
+            // 之前联网取到的 GitHub 版本说明覆盖内置说明，没有缓存时才用内置说明。
+            LoadNotes(InitialNotes());
             ReleaseNotes.MarkSeen();
+        }
+
+        /// <summary>缓存优先；没有可用缓存时回退内置说明。</summary>
+        internal static ReleaseNote[] InitialNotes(string cachePath)
+        {
+            ReleaseNote[] cached = ReleaseNotesCache.Load(cachePath);
+            return cached != null && cached.Length > 0 ? cached : ReleaseNotes.All;
+        }
+
+        internal static ReleaseNote[] InitialNotes()
+        {
+            return InitialNotes(ReleaseNotesCache.CachePath);
         }
 
         private void LoadNotes(ReleaseNote[] notes)
@@ -113,6 +126,9 @@ namespace PaviseApp
                     if (!string.IsNullOrEmpty(result.Error)) Logger.Log("版本说明 GitHub 刷新失败 " + result.Error);
                     return;
                 }
+                // 网络读取成功就整份覆盖本地缓存，以后离线也显示这份 GitHub 版本说明。
+                try { ReleaseNotesCache.SaveReleases(result.Releases); }
+                catch (Exception ex) { Logger.LogFailure("版本说明缓存写入失败", ex); }
                 PostToUi(delegate
                 {
                     if (IsDisposed) return;

@@ -1,6 +1,6 @@
 # LumenGuard（光域守护）
 
-Windows 游戏资源调度、屏幕伽马调节与进程性能监视工具：把 Pavise 的游戏守护能力、GammaPal 的屏幕调节能力，以及只针对已添加软件、可在软件窗口内悬浮显示的性能监视合并到一套 C# WinForms 界面、一个托盘图标和一个后台进程中。当前版本 **1.11.5**。
+Windows 游戏资源调度、屏幕伽马调节与进程性能监视工具：把 Pavise 的游戏守护能力、GammaPal 的屏幕调节能力，以及只针对已添加软件、可在软件窗口内悬浮显示的性能监视合并到一套 C# WinForms 界面、一个托盘图标和一个后台进程中。当前版本 **1.11.6**。
 
 > **下载安装包**：[LumenGuard-win64.zip](https://github.com/ahzbc-stack/LumenGuard/releases/latest/download/LumenGuard-win64.zip) · [SHA-256 校验文件](https://github.com/ahzbc-stack/LumenGuard/releases/latest/download/LumenGuard-win64.zip.sha256)  
 > 这是编译好的程序压缩包，不是源码。不要使用仓库页的 **Code → Download ZIP** 或 Release 里的 **Source code (zip)**，那些是 GitHub 自动打包的源代码。
@@ -66,7 +66,7 @@ Windows 游戏资源调度、屏幕伽马调节与进程性能监视工具：把
 - **软件内自动安装**：点击「立即更新」后依次显示下载进度、SHA-256 校验、解压和安装状态。旧进程退出后由独立更新器替换文件并重新启动，不需要手动下载或覆盖。
 - **校验与回滚**：更新包的 SHA-256 必须与 GitHub Release 附件的 `digest` 或 `LumenGuard-win64.zip.sha256` 一致；解压时拒绝越界路径并限制条目数与体积，解压后核对 `LumenGuard.exe` 文件版本。替换前备份被覆盖文件，任一步失败都会还原旧版并重新启动。
 - **结果反馈与数据保留**：更新成功或失败会在重新启动后通过托盘气泡提示；用户数据仍在 `%AppData%\LumenGuard`，更新工作目录与被覆盖文件备份位于 `%LocalAppData%\LumenGuard\Updates`。
-- **版本说明实时读取**：点击「查看版本说明」时异步读取 GitHub Releases 中已发布版本的正文并按新到旧显示；直接编辑 GitHub 上的 Release 说明后，重新打开版本说明窗口即可看到。离线、限流或读取失败时自动回退到内置版本说明。
+- **版本说明读取与缓存**：点击「查看版本说明」时异步读取 GitHub Releases 中已发布版本的正文并按新到旧显示；直接编辑 GitHub 上的 Release 说明后，重新打开版本说明窗口即可看到。联网成功后完整写入 `%AppData%\LumenGuard\release-notes.json`，之后优先显示这份 GitHub 缓存；离线、限流或读取失败时也先显示上次成功的缓存，只有从未成功取得过才回退到内置版本说明。每次检查更新成功及开始安装前，都会把最新版本的 GitHub 说明写入缓存，因此升级后离线启动也能看到新版本说明；清除全部配置会同步清除缓存。
 
 ![LumenGuard 软件更新弹窗](docs/update-dialog-preview.png)
 
@@ -129,6 +129,7 @@ Windows 游戏资源调度、屏幕伽马调节与进程性能监视工具：把
 - 界面与功能开关：`HKCU\Software\LumenGuard`。
 - 自动更新工作目录：`%LocalAppData%\LumenGuard\Updates`。`backups\` 保存被更新覆盖的旧文件（保留最近 3 份）；`update.log` 为更新器日志；`result.json` 为更新结果，重启后读取并删除；`downloads\`、`staging\`、`plans\`、`runner\` 为下载包、临时解压、更新计划和更新器副本，一天前的临时项会在启动时清理。
 - 准星设置：`%AppData%\LumenGuard\crosshair.json`，保存准星形状、颜色、大小、粗细、透明度、位置偏移与显示 / 隐藏热键。
+- 版本说明缓存：`%AppData%\LumenGuard\release-notes.json`，保存最近一次从 GitHub Releases 成功取得的版本说明；没有缓存时使用程序内置说明。
 - 显示调节设置写入是先在临时文件写完，再替换目标文件，避免写到一半损坏。
 - 「恢复全部显示器默认」会把目标显示器写回 LumenGuard 启动时保存的原始伽马表；「设置 → 清除全部配置」会在删除配置前停止显示热键、还原显示设置，并停止性能监视与 PresentMon。
 - 性能监视不会建立历史数据库：除 `monitor.json` 中的添加列表、字段偏好与悬浮窗设置外，运行指标只保存在内存中；应用退出或移除软件后不保留该次运行的帧统计。
@@ -257,6 +258,8 @@ src/
 ├─ Platform/UpdateInstaller.cs   更新解压、替换、备份、回滚与重启
 ├─ Platform/UpdateSelfTest.cs    自动更新自测
 ├─ Ui/UpdateDialog.cs            软件内更新弹窗
+├─ Core/ReleaseNotesFeed.cs      GitHub Releases 版本说明读取、Markdown 清理与内置回退
+├─ Core/ReleaseNotesCache.cs     GitHub 版本说明本地缓存（release-notes.json）
 ├─ scripts/package-release.ps1   发版打包脚本
 ├─ update-source.json            更新源配置（github_repo 等）
 tools/
@@ -271,8 +274,8 @@ tools/
 
 当前版本的自动更新与回归验证：
 
-- 运行 `LumenGuard.exe --update-selftest docs\selftest-update.txt`：**51 项通过，0 项失败**，报告见 [docs/selftest-update.txt](docs/selftest-update.txt)。
-- 以非管理员测试构建运行完整 `--screen-selftest`：**231 项通过，2 项失败**；两项失败为 `startupTask.create`（创建计划任务被拒绝）和 `monitorReal.helperStarted`（PresentMon 启动 trace session 被拒绝），均由当前会话未提权导致，全部自动更新测试通过。以管理员身份运行时完整套件预期为 233 项通过，需在提权会话中复验。
+- 运行 `LumenGuard.exe --update-selftest docs\selftest-update.txt`：**60 项通过，0 项失败**，报告见 [docs/selftest-update.txt](docs/selftest-update.txt)。
+- 以非管理员测试构建运行完整 `--screen-selftest`：**240 项通过，2 项失败**；两项失败为 `startupTask.create`（创建计划任务被拒绝）和 `monitorReal.helperStarted`（PresentMon 启动 trace session 被拒绝），均由当前会话未提权导致，全部自动更新测试通过。以管理员身份运行时完整套件预期为 242 项通过，需在提权会话中复验。
 - 单独的本地端到端验证：测试进程调用真实 `StartInstall` 后退出，独立更新器完成备份、替换、清理并重新启动新程序，新程序写出启动标记；文件哈希、备份、结果文件与清理状态均核对通过。
 
 1.10.1 完整自测的覆盖内容：
@@ -300,6 +303,7 @@ tools/
 - 悬浮窗：旧版 monitor.json 自动补齐默认值、设置读写与范围截断、四角定位与边距、小窗口内边界限制、悬浮窗设置对话框取值，以及用真实测试窗口验证已添加进程窗口上的悬浮窗显示、原生窗口边界与 `UpdateLayeredWindow` 结果、未添加 PID 不显示；逐像素检查悬浮窗四角与空白处完全透明、仅文字区域有不透明像素（对应 1.10.1 的纯文字要求）。
 - 自动更新（1.11.0 新增，见单独报告）：更新源配置解析与占位提示、版本比较、Release JSON 解析（附件 digest / `.sha256`）、更新包根目录与版本校验、zip-slip 路径拒绝、SHA-256 不匹配拒绝、本地 HTTP 下载、替换与备份、锁定文件触发回滚、独立更新器进程与重启结果。
 - 版本说明（1.11.5 新增）：GitHub Releases 列表读取、草稿与空正文过滤、Markdown 标题 / 列表 / 粗体 / 链接转纯文本、发布日期格式化、空数据回退内置说明。
+- 版本说明缓存（1.11.6 新增）：GitHub 版本说明写入 `release-notes.json` 并重载、无缓存回退内置说明、缓存优先覆盖内置说明、成功整份替换、空结果保留旧缓存、更新检查合并最新版本、同版本重新编辑后覆盖去重、失败结果不污染缓存与损坏 JSON 安全回退。
 - 准星（1.11.4 新增）：默认值、非法值归一化与 crosshair.json 读写，十字 / 圆点绘制与透明度，主屏中心 / 偏移 / 边缘限制 / 副屏位置计算，设置对话框字段与热键必填校验，以及通过真实窗口消息触发显示 / 隐藏切换。
 
 说明：本机测试环境中的 PresentMon 进程启动、命令行参数和文件清除已验证；由于自动化会话的桌面合成不产生可捕获的 PresentMon 帧，帧时间进入监视服务的完整链路使用自测注入帧验证，PresentMon 真实字节流格式与解析使用自测 CSV 验证。

@@ -269,6 +269,9 @@ namespace PaviseApp
         private void StartInstall()
         {
             if (busy || info == null || !info.CanInstall) return;
+            // 更新后新版本启动时可能暂时离线，先把 GitHub 上的新版本说明缓存下来。
+            try { ReleaseNotesCache.MergeLatest(info); }
+            catch (Exception ex) { Logger.LogFailure("更新前缓存版本说明失败", ex); }
             busy = true;
             checking = false;
             installStarted = false;

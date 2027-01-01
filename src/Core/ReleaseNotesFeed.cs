@@ -10,6 +10,7 @@ namespace PaviseApp
     internal sealed class ReleaseNotesResult
     {
         public ReleaseNote[] Notes;
+        public GitHubReleaseData[] Releases;
         public string Error;
     }
 
@@ -25,6 +26,7 @@ namespace PaviseApp
                     UpdateConfig cfg = UpdateConfig.Load();
                     string error;
                     GitHubReleaseData[] raw = UpdateService.FetchReleases(cfg, out error);
+                    result.Releases = raw;
                     result.Notes = BuildNotes(raw);
                     if (result.Notes.Length == 0 && string.IsNullOrEmpty(error)) error = "GitHub 暂无可用的版本说明";
                     result.Error = error;
