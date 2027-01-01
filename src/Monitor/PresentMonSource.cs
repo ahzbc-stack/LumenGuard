@@ -38,7 +38,7 @@ namespace PaviseApp
     {
         private const string SessionName = "LumenGuardFrames";
         private readonly object parseSync = new object();
-        private readonly Action<int, double> onFrame;
+        private readonly Action<int, double, double> onFrame;
         private readonly Action<string> onDiagnostic;
         private readonly Dictionary<int, double> lastTimeByPid = new Dictionary<int, double>();
         private Process process;
@@ -52,7 +52,7 @@ namespace PaviseApp
         private string lastError = "";
         private int disposed;
 
-        public PresentMonSource(Action<int, double> onFrame, Action<string> onDiagnostic)
+        public PresentMonSource(Action<int, double, double> onFrame, Action<string> onDiagnostic)
         {
             this.onFrame = onFrame;
             this.onDiagnostic = onDiagnostic;
@@ -210,8 +210,8 @@ namespace PaviseApp
                 }
                 if (ms <= 0.0 || ms > 60000.0 || double.IsNaN(ms) || double.IsInfinity(ms)) return;
                 frameCount++;
-                Action<int, double> h = onFrame;
-                if (h != null) { try { h(pid, ms); } catch { } }
+                Action<int, double, double> h = onFrame;
+                if (h != null) { try { h(pid, ms, hasTs ? presentTime : double.NaN); } catch { } }
             }
         }
 

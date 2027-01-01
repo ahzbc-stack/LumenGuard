@@ -37,6 +37,13 @@ namespace PaviseApp
 
         public static readonly ReleaseNote[] All = new[]
         {
+            new ReleaseNote("1.11.2", "2027-01-02", new[]
+            {
+                new[]{ "修复当前帧率在画面稳定时偶尔跳到 200 多 掉到几十 并短暂显示 — 的问题" },
+                new[]{ "当前帧率改为按 PresentMon 的呈现时间戳统计最近 1 秒窗口 不再按控制台输出到达时间计算 批量送达不再造成虚假波动" },
+                new[]{ "当前帧率在超过 5 秒没有新帧时才显示 — 数据稍晚送达但画面仍在正常呈现时保留最近窗口数值" },
+                new[]{ "平均帧率 1% Low 0.1% Low 与平均帧时间的统计方式不变" },
+            }),
             new ReleaseNote("1.11.1", "2027-01-02", new[]
             {
                 new[]{ "版本说明只保留 LumenGuard 自己的更新记录 不再显示旧版软件的历史版本说明" },

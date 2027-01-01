@@ -1,6 +1,6 @@
 # LumenGuard（光域守护）
 
-Windows 游戏资源调度、屏幕伽马调节与进程性能监视工具：把 Pavise 的游戏守护能力、GammaPal 的屏幕调节能力，以及只针对已添加软件、可在软件窗口内悬浮显示的性能监视合并到一套 C# WinForms 界面、一个托盘图标和一个后台进程中。当前版本 **1.11.1**。
+Windows 游戏资源调度、屏幕伽马调节与进程性能监视工具：把 Pavise 的游戏守护能力、GammaPal 的屏幕调节能力，以及只针对已添加软件、可在软件窗口内悬浮显示的性能监视合并到一套 C# WinForms 界面、一个托盘图标和一个后台进程中。当前版本 **1.11.2**。
 
 > **下载安装包**：[LumenGuard-win64.zip](https://github.com/ahzbc-stack/LumenGuard/releases/latest/download/LumenGuard-win64.zip) · [SHA-256 校验文件](https://github.com/ahzbc-stack/LumenGuard/releases/latest/download/LumenGuard-win64.zip.sha256)  
 > 这是编译好的程序压缩包，不是源码。不要使用仓库页的 **Code → Download ZIP** 或 Release 里的 **Source code (zip)**，那些是 GitHub 自动打包的源代码。
@@ -128,7 +128,7 @@ Windows 游戏资源调度、屏幕伽马调节与进程性能监视工具：把
 - 锁屏、切换用户、驱动重置或部分全屏独占游戏可能重置伽马表；本程序会在显示设置变化消息后重新应用已保存的非默认参数。
 - 继承自 Pavise 的限制同样存在：部分反作弊、VBS、缓存清理与驱动项修改可能有副作用，请只在自己的电脑上使用并先了解风险。
 - 性能监视边界：只有游戏库游戏和「性能监视」页已添加的软件会进入统计；其它程序即使正在运行或全屏显示，也不会出现在监控列表、游戏库指标或本程序的任何性能数据中。
-- FPS 统计口径：当前 FPS 为最近 1 秒内的呈现帧数；平均 FPS、1% Low、0.1% Low 与平均帧时间基于本次运行已采集的帧；1% Low / 0.1% Low 分别为最慢 1% / 0.1% 帧的平均帧时间换算成 FPS。超过 1.2 秒没有新帧时当前 FPS 显示 `—` 而不是 0。会话样本超过 12 万帧时会隔帧抽样以控制内存，极长对局的 Low 帧为近似值。
+- FPS 统计口径：当前 FPS 按 PresentMon 的呈现时间戳，取最近 1 秒画面呈现窗口内的帧间隔换算；ETW / 控制台 stdout 攒批送达不会改变统计窗口。平均 FPS、1% Low、0.1% Low 与平均帧时间基于本次运行已采集的帧；1% Low / 0.1% Low 分别为最慢 1% / 0.1% 帧的平均帧时间换算成 FPS。超过 5 秒没有新帧时当前 FPS 显示 `—` 而不是 0。会话样本超过 12 万帧时会隔帧抽样以控制内存，极长对局的 Low 帧为近似值。
 - 悬浮窗仅在目标软件处于前台且已通过路径 / PID 归属校验时出现；受保护内容（DRM 视频、部分独占全屏或反作弊保护窗口）可能挡住或无法显示外部悬浮窗，这是外部悬浮方案的边界，不会通过注入绕过。
 - FPS 依赖 PresentMon 的 ETW 呈现事件：需要管理员权限，且受 Windows、驱动与游戏呈现方式影响。开启帧生成（DLSS FG / FSR FG）时记录的是实际呈现给桌面的帧率；部分反作弊或保护进程可能限制采集。若 PresentMon 不可用，CPU / GPU / 内存仍可显示，FPS 与 Low 帧显示 `—`。
 - GPU 百分比按进程汇总各 GPU 引擎利用率并截断到 100%；不同显卡驱动的 GPU Engine 计数器可用性可能不同。CPU 百分比按整机逻辑处理器归一化，多进程软件合计可超过 100%。
@@ -252,7 +252,7 @@ tools/
 当前版本的自动更新与回归验证：
 
 - 运行 `LumenGuard.exe --update-selftest docs\selftest-update.txt`：**46 项通过，0 项失败**，报告见 [docs/selftest-update.txt](docs/selftest-update.txt)。
-- 以非管理员测试构建运行完整 `--screen-selftest`：**205 项通过，2 项失败**；两项失败为 `startupTask.create`（创建计划任务被拒绝）和 `monitorReal.helperStarted`（PresentMon 启动 trace session 被拒绝），均由当前会话未提权导致，全部自动更新测试通过。以管理员身份运行时完整套件预期为 207 项通过，需在提权会话中复验。
+- 以非管理员测试构建运行完整 `--screen-selftest`：**209 项通过，2 项失败**；两项失败为 `startupTask.create`（创建计划任务被拒绝）和 `monitorReal.helperStarted`（PresentMon 启动 trace session 被拒绝），均由当前会话未提权导致，全部自动更新测试通过。以管理员身份运行时完整套件预期为 211 项通过，需在提权会话中复验。
 - 单独的本地端到端验证：测试进程调用真实 `StartInstall` 后退出，独立更新器完成备份、替换、清理并重新启动新程序，新程序写出启动标记；文件哈希、备份、结果文件与清理状态均核对通过。
 
 1.10.1 完整自测的覆盖内容：

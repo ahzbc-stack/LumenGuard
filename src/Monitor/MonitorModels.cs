@@ -71,7 +71,7 @@ namespace PaviseApp
             {
                 case MetricField.Cpu: return "该软件及其子进程的 CPU 时间增量，按整机逻辑处理器归一化，100% 等价于占满所有核心。";
                 case MetricField.Gpu: return "该软件及其子进程的 GPU 引擎利用率汇总后截断到 100%；需系统提供 GPU Engine 计数器。";
-                case MetricField.CurrentFps: return "最近 1 秒内该软件呈现的帧数；超过 1.2 秒没有新帧时显示 —。";
+                case MetricField.CurrentFps: return "按 PresentMon 的呈现时间戳，取最近 1 秒画面呈现窗口内的帧间隔换算；超过 5 秒没有新帧时显示 —。";
                 case MetricField.AvgFps: return "本次运行以来已采集帧的平均帧率（1000 ÷ 平均帧时间）。";
                 case MetricField.OnePercentLow: return "本次运行以来最慢的 1% 帧的平均帧时间换算为 FPS。";
                 case MetricField.PointOnePercentLow: return "本次运行以来最慢的 0.1% 帧的平均帧时间换算为 FPS。";

@@ -49,6 +49,16 @@ namespace PaviseApp
             FrameStats stale = b.Compute(20.0);
             ScreenSelfTest.Check("frames.noNewFramesNotZero", !stale.CurrentFps.HasValue && stale.AvgFps.HasValue, "current=" + stale.CurrentFps);
 
+            // 回归：PresentMon 的 stdout 会攒批输出。当前帧率必须按呈现时间戳计算，不能按程序读到行的时间计算。
+            var d = new FrameAccumulator();
+            for (int i = 0; i < 120; i++) d.Add(i / 120.0, 50.0 + i * 0.0001, 1000.0 / 120.0);
+            FrameStats burst = d.Compute(50.05);
+            ScreenSelfTest.Check("frames.presentationTimestamps", burst.CurrentFps.HasValue && Math.Abs(burst.CurrentFps.Value - 120.0) < 2.0, "current=" + burst.CurrentFps);
+            FrameStats held = d.Compute(54.0);
+            ScreenSelfTest.Check("frames.heldAcrossDeliveryGap", held.CurrentFps.HasValue && Math.Abs(held.CurrentFps.Value - 120.0) < 2.0, "current=" + held.CurrentFps);
+            FrameStats expired = d.Compute(55.02);
+            ScreenSelfTest.Check("frames.expiredAfterStaleWindow", !expired.CurrentFps.HasValue, "current=" + expired.CurrentFps);
+
             var c = new FrameAccumulator();
             for (int i = 0; i < FrameAccumulator.MaxSessionSamples + 1; i++) c.Add(i * 0.001, 5.0);
             FrameStats many = c.Compute(FrameAccumulator.MaxSessionSamples * 0.001 + 0.5);
@@ -100,8 +110,8 @@ namespace PaviseApp
         private static void TestPresentMonParser()
         {
             ScreenSelfTest.Section("PresentMon CSV 解析");
-            var pids = new List<int>(); var times = new List<double>(); var diags = new List<string>();
-            using (var src = new PresentMonSource(delegate(int pid, double ms) { pids.Add(pid); times.Add(ms); }, delegate(string msg) { diags.Add(msg); }))
+            var pids = new List<int>(); var times = new List<double>(); var presents = new List<double>(); var diags = new List<string>();
+            using (var src = new PresentMonSource(delegate(int pid, double ms, double presentSeconds) { pids.Add(pid); times.Add(ms); presents.Add(presentSeconds); }, delegate(string msg) { diags.Add(msg); }))
             {
                 string header = "Application,ProcessID,SwapChainAddress,Runtime,SyncInterval,PresentFlags,Dropped,TimeInSeconds,msInPresentAPI,msBetweenPresents,AllowsTearing,PresentMode,msUntilRenderComplete,msUntilDisplayed,msBetweenDisplayChange";
                 src.IngestLine(header);
@@ -112,6 +122,7 @@ namespace PaviseApp
                 src.IngestLine("\"Game, Inc.exe\",5555,0x0,Other,-1,0,0,0.400,0.010,8.000,0,Hardware: Independent Flip,0.100,2.0,7.9");
                 ScreenSelfTest.Check("pmCsv.frameCount", src.FrameCount == 3 && pids.Count == 3, "frames=" + src.FrameCount);
                 ScreenSelfTest.Check("pmCsv.values", pids.Count == 3 && pids[0] == 4242 && Math.Abs(times[0] - 10.5) < 0.001 && Math.Abs(times[1] - 12.25) < 0.001 && pids[2] == 5555 && Math.Abs(times[2] - 8.0) < 0.001, pids.Count > 1 ? (times[0] + "/" + times[1]) : "none");
+                ScreenSelfTest.Check("pmCsv.presentationTimes", presents.Count == 3 && Math.Abs(presents[0] - 0.100) < 0.001 && Math.Abs(presents[1] - 0.300) < 0.001 && Math.Abs(presents[2] - 0.400) < 0.001, presents.Count >= 3 ? (presents[0] + "/" + presents[1] + "/" + presents[2]) : "none");
                 List<string> parts = PresentMonSource.SplitCsv("a,\"b,c\",d");
                 ScreenSelfTest.Check("pmCsv.quotedFields", parts.Count == 3 && parts[1] == "b,c");
             }

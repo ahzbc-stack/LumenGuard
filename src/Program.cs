@@ -19,7 +19,7 @@ namespace PaviseApp
     internal static class App
     {
         public const string DisplayName = "LUMENGUARD";
-        public const string Version = "1.11.1";
+        public const string Version = "1.11.2";
         public const string EditionName = "LumenGuard 集成版";
         public static string VersionTag { get { return "v" + Version; } }
     }

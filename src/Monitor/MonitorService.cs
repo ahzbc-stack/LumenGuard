@@ -274,7 +274,7 @@ namespace PaviseApp
         }
 
         /// <summary>自测钩子：把一帧直接送入已添加软件的聚合器（仍按 PID 归属过滤）。</summary>
-        internal void InjectFrameForTest(int pid, double frameMs) { if (!previewOnly && !disposed) OnFrame(pid, frameMs); }
+        internal void InjectFrameForTest(int pid, double frameMs) { if (!previewOnly && !disposed) OnFrame(pid, frameMs, double.NaN); }
 
         public MonitorFrameSnapshot GetSnapshot(string targetId)
         {
@@ -621,13 +621,15 @@ namespace PaviseApp
             return string.Join("|", list.ToArray());
         }
 
-        private void OnFrame(int pid, double ms)
+        private void OnFrame(int pid, double ms, double presentSeconds)
         {
             if (disposed) return;
             Dictionary<int, string[]> map = pidTargets;
             string[] ids;
             if (map == null || !map.TryGetValue(pid, out ids) || ids == null) return;
-            double nowSec = Stopwatch.GetTimestamp() / (double)Stopwatch.Frequency;
+            double arrivalSec = Stopwatch.GetTimestamp() / (double)Stopwatch.Frequency;
+            double stamp = double.IsNaN(presentSeconds) || double.IsInfinity(presentSeconds) || presentSeconds < 0.0
+                ? arrivalSec : presentSeconds;
             lock (framesSync)
             {
                 for (int i = 0; i < ids.Length; i++)
@@ -635,7 +637,7 @@ namespace PaviseApp
                     if (!runningTargets.Contains(ids[i])) continue;
                     FrameAccumulator a;
                     if (!accumulators.TryGetValue(ids[i], out a)) { a = new FrameAccumulator(); accumulators[ids[i]] = a; }
-                    a.Add(nowSec, ms);
+                    a.Add(stamp, arrivalSec, ms);
                 }
             }
         }
