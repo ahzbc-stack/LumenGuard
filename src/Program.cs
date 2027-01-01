@@ -19,21 +19,8 @@ namespace PaviseApp
     internal static class App
     {
         public const string DisplayName = "LUMENGUARD";
-        public const string Version = "1.11.0";
+        public const string Version = "1.11.1";
         public const string EditionName = "LumenGuard 集成版";
-        public const string Author = "bdth";
-        public const string AuthorEmail = "2074055628@qq.com";
-        public const string WeChat = "Ssssssstyle";
-        public const string QqGroup = "1051472054";
-        public const string QqGroup2 = "1101249532";
-        public const string QqGroup3 = "383761286";
-        public const string Douyin = "44601770838";
-        public const string PanUrl = "https://pan.baidu.com/s/1v8RBh-9rQCQp51j8hwrSyQ?pwd=62dw";
-        public const string PanCode = "62dw";
-
-        // 自动更新读取 update-source.json 中配置的 LumenGuard 自己的仓库。
-        public const string RepoName = "dulaiduwang003/Pavise-Game";
-        public const string RepoUrl = "https://github.com/" + RepoName;
         public static string VersionTag { get { return "v" + Version; } }
     }
 

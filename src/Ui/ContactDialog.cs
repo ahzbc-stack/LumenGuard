@@ -1,4 +1,4 @@
-// 文件用途 关于页手动打开的联系方式弹窗 反馈渠道与版本更新检查 不再随启动自动弹出
+// 文件用途 关于页手动打开的帮助与支持弹窗 项目入口与版本更新检查
 
 using System;
 using System.Diagnostics;
@@ -57,21 +57,19 @@ namespace PaviseApp
             int rightX = BodyX + half + 10;
             int y = 102;
 
-            AddRow(BodyX, y, BodyW, Lang.T("contact.wechat"), App.WeChat,
-                CopyAction(App.WeChat), Lang.T("contact.copy"));
+            UpdateConfig cfg = UpdateConfig.Load();
+            bool ready = cfg.IsReady;
+            string repoUrl = ready ? cfg.RepoUrl : "";
+            string repoValue = ready ? cfg.GitHubRepo : Lang.T("contact.notconfigured");
+            string issuesUrl = ready ? cfg.RepoUrl + "/issues" : "";
+            string releasesUrl = ready ? cfg.ReleasesUrl : "";
+            AddRow(BodyX, y, BodyW, Lang.T("contact.repo"), repoValue,
+                OpenAction(repoUrl), Lang.T("contact.open"));
             y += 58;
-            AddRow(BodyX, y, half, Lang.T("contact.qq"), App.QqGroup,
-                CopyAction(App.QqGroup), Lang.T("contact.copy"));
-            AddRow(rightX, y, half, Lang.T("contact.qq2"), App.QqGroup2,
-                CopyAction(App.QqGroup2), Lang.T("contact.copy"));
-            y += 58;
-            AddRow(BodyX, y, half, Lang.T("contact.qq3"), App.QqGroup3,
-                CopyAction(App.QqGroup3), Lang.T("contact.copy"));
-            AddRow(rightX, y, half, Lang.T("contact.douyin"), App.Douyin,
-                CopyAction(App.Douyin), Lang.T("contact.copy"));
-            y += 58;
-            AddRow(BodyX, y, BodyW, Lang.F("contact.pan", App.PanCode), Lang.T("contact.pan.value"),
-                OpenAction(App.PanUrl), Lang.T("contact.open"));
+            AddRow(BodyX, y, half, Lang.T("contact.issues"), "GitHub Issues",
+                OpenAction(issuesUrl), Lang.T("contact.open"));
+            AddRow(rightX, y, half, Lang.T("contact.releases"), Lang.T("contact.releases.value"),
+                OpenAction(releasesUrl), Lang.T("contact.open"));
             y += 70;
 
             BuildUpdateArea(BodyX, y, BodyW);
@@ -88,19 +86,6 @@ namespace PaviseApp
             ok.SetBounds(Theme.S(DlgW - 176), Theme.S(DlgH - 58), Theme.S(146), Theme.S(38));
             ok.Click += delegate { Finish(); };
             Controls.Add(ok);
-        }
-
-        private Action<ChannelRow> CopyAction(string value)
-        {
-            return delegate(ChannelRow row)
-            {
-                try
-                {
-                    Clipboard.SetText(value);
-                    row.SetHint(Lang.T("contact.copied"), true);
-                }
-                catch { row.SetHint(Lang.T("contact.copyfail"), true); }
-            };
         }
 
         private Action<ChannelRow> OpenAction(string url)
@@ -232,13 +217,13 @@ namespace PaviseApp
             }
 
             using (var brush = new SolidBrush(Theme.Faint))
-                g.DrawString("LUMENGUARD  //  UPSTREAM CONTACT", Theme.Mono(6.75f), brush, Theme.S(BodyX + 2), Theme.S(22));
+                g.DrawString("LUMENGUARD  //  SUPPORT", Theme.Mono(6.75f), brush, Theme.S(BodyX + 2), Theme.S(22));
             using (var brush = new SolidBrush(Theme.Fg))
                 g.DrawString(Lang.T("contact.title"), Theme.UI(15f, true), brush, Theme.S(BodyX - 2), Theme.S(38));
             using (var brush = new SolidBrush(Theme.Dim))
                 g.DrawString(Lang.T("contact.sub"), Theme.UI(8.2f, false), brush, Theme.S(BodyX), Theme.S(74));
 
-            int sepY = Theme.S(102 + 58 * 3 + 60);
+            int sepY = Theme.S(102 + 58 * 2 + 60);
             using (var grad = new LinearGradientBrush(
                 new Rectangle(Theme.S(BodyX), sepY, Theme.S(BodyW), Theme.S(2)),
                 Theme.Accent, Col.Alpha(Theme.Accent, 0), LinearGradientMode.Horizontal))

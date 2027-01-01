@@ -1,11 +1,11 @@
 # LumenGuard（光域守护）
 
-Windows 游戏资源调度、屏幕伽马调节与进程性能监视工具：把 Pavise 的游戏守护能力、GammaPal 的屏幕调节能力，以及只针对已添加软件、可在软件窗口内悬浮显示的性能监视合并到一套 C# WinForms 界面、一个托盘图标和一个后台进程中。当前版本 **1.11.0**。
+Windows 游戏资源调度、屏幕伽马调节与进程性能监视工具：把 Pavise 的游戏守护能力、GammaPal 的屏幕调节能力，以及只针对已添加软件、可在软件窗口内悬浮显示的性能监视合并到一套 C# WinForms 界面、一个托盘图标和一个后台进程中。当前版本 **1.11.1**。
 
 > **下载安装包**：[LumenGuard-win64.zip](https://github.com/ahzbc-stack/LumenGuard/releases/latest/download/LumenGuard-win64.zip) · [SHA-256 校验文件](https://github.com/ahzbc-stack/LumenGuard/releases/latest/download/LumenGuard-win64.zip.sha256)  
 > 这是编译好的程序压缩包，不是源码。不要使用仓库页的 **Code → Download ZIP** 或 Release 里的 **Source code (zip)**，那些是 GitHub 自动打包的源代码。
 
-> **修改版声明**：LumenGuard 是基于 **Pavise 1.7.1**（作者 bdth）源码的独立修改版，并集成了 **GammaPal** 的屏幕调节功能。本版使用全新的名称和图标，不代表原作者发布，也不以上游作者或官方群名义提供支持。完整的修改者、修改内容与许可义务见 [NOTICE.md](NOTICE.md)。Pavise 许可协议**禁止销售**本软件及其修改版。
+> **修改版声明**：LumenGuard 是基于 **Pavise 1.7.1** 源码的独立修改版，并集成了 **GammaPal** 的屏幕调节功能。本版使用全新的名称和图标，不代表原项目发布。按许可要求，完整的来源、版权与作者信息以及修改记录见 [NOTICE.md](NOTICE.md) 与 [LICENSE](LICENSE)。Pavise 许可协议**禁止销售**本软件及其修改版。
 
 ![LumenGuard 显示调节页](docs/guide-screen.png)
 
@@ -60,7 +60,7 @@ Windows 游戏资源调度、屏幕伽马调节与进程性能监视工具：把
 ### 四、自动更新
 
 - **独立的 LumenGuard 更新源**：程序读取同目录 `update-source.json` 中的 `github_repo`，从 LumenGuard 自己的 GitHub Releases 获取最新正式版；不再连接上游 Pavise 版本源。
-- **自动提醒**：启动约 6 秒后检查一次，之后每 6 小时检查；发现新版本会显示托盘气泡，点击气泡即可打开更新弹窗。关于页和「反馈与交流」弹窗中也可以手动检查。
+- **自动提醒**：启动约 6 秒后检查一次，之后每 6 小时检查；发现新版本会显示托盘气泡，点击气泡即可打开更新弹窗。关于页和「帮助与支持」弹窗中也可以手动检查。
 - **软件内自动安装**：点击「立即更新」后依次显示下载进度、SHA-256 校验、解压和安装状态。旧进程退出后由独立更新器替换文件并重新启动，不需要手动下载或覆盖。
 - **校验与回滚**：更新包的 SHA-256 必须与 GitHub Release 附件的 `digest` 或 `LumenGuard-win64.zip.sha256` 一致；解压时拒绝越界路径并限制条目数与体积，解压后核对 `LumenGuard.exe` 文件版本。替换前备份被覆盖文件，任一步失败都会还原旧版并重新启动。
 - **结果反馈与数据保留**：更新成功或失败会在重新启动后通过托盘气泡提示；用户数据仍在 `%AppData%\LumenGuard`，更新工作目录与被覆盖文件备份位于 `%LocalAppData%\LumenGuard\Updates`。
@@ -249,7 +249,7 @@ tools/
 
 1.10.1 的完整测试结果：**161 项通过，0 项失败**（以管理员身份运行，报告见 [docs/selftest-screen.txt](docs/selftest-screen.txt)）。
 
-1.11.0 新增自动更新后：
+当前版本的自动更新与回归验证：
 
 - 运行 `LumenGuard.exe --update-selftest docs\selftest-update.txt`：**46 项通过，0 项失败**，报告见 [docs/selftest-update.txt](docs/selftest-update.txt)。
 - 以非管理员测试构建运行完整 `--screen-selftest`：**205 项通过，2 项失败**；两项失败为 `startupTask.create`（创建计划任务被拒绝）和 `monitorReal.helperStarted`（PresentMon 启动 trace session 被拒绝），均由当前会话未提权导致，全部自动更新测试通过。以管理员身份运行时完整套件预期为 207 项通过，需在提权会话中复验。
@@ -284,10 +284,9 @@ tools/
 
 另已使用 `--screenshot` 生成显示调节页、概览页、显卡页、关于页、游戏库页与性能监视页的 PNG，核对新名称、新图标、字体、布局与 DPI 缩放；更新弹窗截图由 `--shot-update` 生成，见 [docs/update-dialog-preview.png](docs/update-dialog-preview.png)。
 
-## 许可与联系方式
+## 许可与声明
 
-- 上游 Pavise：作者 **bdth**，邮箱 2074055628@qq.com，微信 Ssssssstyle；上游源码仓库：<https://github.com/dulaiduwang003/Pavise-Game>。
 - 许可协议：[LICENSE](LICENSE)（Pavise 许可协议）。允许免费使用、修改与分发；**禁止任何形式的销售、付费墙、付费下载或以此换取对价**。
 - 分发本软件或其修改版时，必须完整保留 `LICENSE`、`NOTICE.md`、版权与作者信息，并明确告知接收者禁止销售。
-- LumenGuard 是独立修改版，不是 Pavise 官方发布。上游作者的联系方式仅用于来源说明与许可合规，不承担本修改版的技术支持；遇到 LumenGuard 自身的问题请勿以上游官方名义反馈。
+- 完整的上游来源、版权与作者信息以及修改记录见 [NOTICE.md](NOTICE.md) 与 [LICENSE](LICENSE)。
 - PresentMon：Copyright (C) 2017-2023 Intel Corporation，MIT 许可；本程序仅随包附带未修改的 1.10.0 x64 控制台二进制及其许可文本（`tools\LICENSE-PresentMon.txt`）。PresentMon 是独立第三方工具，不在 Pavise 许可协议范围内，按自身 MIT 许可分发。

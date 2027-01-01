@@ -4,12 +4,12 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 
 [assembly: AssemblyTitle("LumenGuard")]
-[assembly: AssemblyDescription("LumenGuard - Windows game resource scheduling and display gamma utility; based on Pavise by bdth, integrated with GammaPal")]
-[assembly: AssemblyCompany("LumenGuard derivative; original Pavise by bdth")]
+[assembly: AssemblyDescription("LumenGuard - Windows game resource scheduling, display gamma and automatic update utility")]
+[assembly: AssemblyCompany("LumenGuard")]
 [assembly: AssemblyProduct("LumenGuard")]
 [assembly: AssemblyCopyright("Copyright 2026 bdth; LumenGuard derivative modifications")]
 [assembly: AssemblyTrademark("")]
 [assembly: ComVisible(false)]
-[assembly: AssemblyVersion("1.11.0.0")]
-[assembly: AssemblyFileVersion("1.11.0.0")]
-[assembly: AssemblyInformationalVersion("1.11.0")]
+[assembly: AssemblyVersion("1.11.1.0")]
+[assembly: AssemblyFileVersion("1.11.1.0")]
+[assembly: AssemblyInformationalVersion("1.11.1")]

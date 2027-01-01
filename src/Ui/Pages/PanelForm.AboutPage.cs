@@ -31,18 +31,21 @@ namespace PaviseApp
             var card = MakeConsolePanel(pageAbout, ContentX, cardsY, infoW, cardH, false);
             CardLabel(card, "PROJECT // IDENTITY", 20, 15, infoW - 40, 20, 7.6f, true, Theme.Faint);
 
-            string[] rowKeys = { "about.author", "about.wechat", "about.repo", "about.lic" };
-            string[] rowVals = { App.Author + " " + App.AuthorEmail, App.WeChat,
-                App.RepoUrl.Replace("https://", ""), Lang.T("about.lic.value") };
+            UpdateConfig updateCfg = UpdateConfig.Load();
+            string repoUrl = updateCfg.IsReady ? updateCfg.RepoUrl : "";
+            string repoText = updateCfg.IsReady ? updateCfg.GitHubRepo : Lang.T("contact.notconfigured");
+            string[] rowKeys = { "about.project", "about.version", "about.repo", "about.lic" };
+            string[] rowVals = { App.DisplayName, App.VersionTag, repoText, Lang.T("about.lic.value") };
             for (int i = 0; i < 4; i++)
             {
                 int ry = 44 + i * 42;
+                bool link = i == 2 && !string.IsNullOrEmpty(repoUrl);
                 CardLabel(card, Lang.T(rowKeys[i]).ToUpperInvariant(), 20, ry, 108, 18, 7.4f, true, Theme.Faint);
-                var lblV = CardLabel(card, rowVals[i], 132, ry - 2, infoW - 152, 24, 9.2f, i == 2, i == 2 ? Theme.Accent : Theme.Fg);
-                if (i == 2)
+                var lblV = CardLabel(card, rowVals[i], 132, ry - 2, infoW - 152, 24, 9.2f, link, link ? Theme.Accent : Theme.Fg);
+                if (link)
                 {
                     lblV.Cursor = Cursors.Hand;
-                    lblV.Click += (s, e) => { try { using (Process.Start(App.RepoUrl)) { } } catch { } };
+                    lblV.Click += (s, e) => { try { using (Process.Start(repoUrl)) { } } catch { } };
                 }
             }
             CardLabel(card, Lang.T("about.contact.hint"), 20, 216, infoW - 40, 32, 7.6f, false, Theme.Dim);
