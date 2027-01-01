@@ -10,13 +10,19 @@ namespace PaviseApp
         public readonly string Version;
         public readonly string Date;
         private readonly string[][] items;
+        private readonly string tagText;
 
         public ReleaseNote(string version, string date, string[][] entries)
+            : this(version, date, entries, null)
         {
-            Version = version; Date = date; items = entries;
         }
 
-        public string Tag { get { return "v" + Version; } }
+        public ReleaseNote(string version, string date, string[][] entries, string tag)
+        {
+            Version = version; Date = date; items = entries; tagText = tag;
+        }
+
+        public string Tag { get { return string.IsNullOrEmpty(tagText) ? "v" + Version : tagText; } }
 
         public int Count { get { return items == null ? 0 : items.Length; } }
 
@@ -37,6 +43,13 @@ namespace PaviseApp
 
         public static readonly ReleaseNote[] All = new[]
         {
+            new ReleaseNote("1.11.5", "2027-01-02", new[]
+            {
+                new[]{ "版本说明改为打开时从 GitHub Releases 实时读取 每个已发布版本一张卡片" },
+                new[]{ "直接编辑 GitHub 上的 Release 版本说明后 重新打开版本说明窗口即可看到更新" },
+                new[]{ "离线 限流或读取失败时自动回退到内置版本说明 更新弹窗读取最新版本的说明不变" },
+                new[]{ "Release 正文中的标题 列表 粗体与链接会转换为纯文本 自动生成的安装包和校验文件提示不显示" },
+            }),
             new ReleaseNote("1.11.4", "2027-01-02", new[]
             {
                 new[]{ "新增屏幕准星 在性能监视页工具栏点击准星进行设置" },

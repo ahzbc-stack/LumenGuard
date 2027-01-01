@@ -1,6 +1,6 @@
 # LumenGuard（光域守护）
 
-Windows 游戏资源调度、屏幕伽马调节与进程性能监视工具：把 Pavise 的游戏守护能力、GammaPal 的屏幕调节能力，以及只针对已添加软件、可在软件窗口内悬浮显示的性能监视合并到一套 C# WinForms 界面、一个托盘图标和一个后台进程中。当前版本 **1.11.4**。
+Windows 游戏资源调度、屏幕伽马调节与进程性能监视工具：把 Pavise 的游戏守护能力、GammaPal 的屏幕调节能力，以及只针对已添加软件、可在软件窗口内悬浮显示的性能监视合并到一套 C# WinForms 界面、一个托盘图标和一个后台进程中。当前版本 **1.11.5**。
 
 > **下载安装包**：[LumenGuard-win64.zip](https://github.com/ahzbc-stack/LumenGuard/releases/latest/download/LumenGuard-win64.zip) · [SHA-256 校验文件](https://github.com/ahzbc-stack/LumenGuard/releases/latest/download/LumenGuard-win64.zip.sha256)  
 > 这是编译好的程序压缩包，不是源码。不要使用仓库页的 **Code → Download ZIP** 或 Release 里的 **Source code (zip)**，那些是 GitHub 自动打包的源代码。
@@ -66,6 +66,7 @@ Windows 游戏资源调度、屏幕伽马调节与进程性能监视工具：把
 - **软件内自动安装**：点击「立即更新」后依次显示下载进度、SHA-256 校验、解压和安装状态。旧进程退出后由独立更新器替换文件并重新启动，不需要手动下载或覆盖。
 - **校验与回滚**：更新包的 SHA-256 必须与 GitHub Release 附件的 `digest` 或 `LumenGuard-win64.zip.sha256` 一致；解压时拒绝越界路径并限制条目数与体积，解压后核对 `LumenGuard.exe` 文件版本。替换前备份被覆盖文件，任一步失败都会还原旧版并重新启动。
 - **结果反馈与数据保留**：更新成功或失败会在重新启动后通过托盘气泡提示；用户数据仍在 `%AppData%\LumenGuard`，更新工作目录与被覆盖文件备份位于 `%LocalAppData%\LumenGuard\Updates`。
+- **版本说明实时读取**：点击「查看版本说明」时异步读取 GitHub Releases 中已发布版本的正文并按新到旧显示；直接编辑 GitHub 上的 Release 说明后，重新打开版本说明窗口即可看到。离线、限流或读取失败时自动回退到内置版本说明。
 
 ![LumenGuard 软件更新弹窗](docs/update-dialog-preview.png)
 
@@ -270,8 +271,8 @@ tools/
 
 当前版本的自动更新与回归验证：
 
-- 运行 `LumenGuard.exe --update-selftest docs\selftest-update.txt`：**46 项通过，0 项失败**，报告见 [docs/selftest-update.txt](docs/selftest-update.txt)。
-- 以非管理员测试构建运行完整 `--screen-selftest`：**226 项通过，2 项失败**；两项失败为 `startupTask.create`（创建计划任务被拒绝）和 `monitorReal.helperStarted`（PresentMon 启动 trace session 被拒绝），均由当前会话未提权导致，全部自动更新测试通过。以管理员身份运行时完整套件预期为 228 项通过，需在提权会话中复验。
+- 运行 `LumenGuard.exe --update-selftest docs\selftest-update.txt`：**51 项通过，0 项失败**，报告见 [docs/selftest-update.txt](docs/selftest-update.txt)。
+- 以非管理员测试构建运行完整 `--screen-selftest`：**231 项通过，2 项失败**；两项失败为 `startupTask.create`（创建计划任务被拒绝）和 `monitorReal.helperStarted`（PresentMon 启动 trace session 被拒绝），均由当前会话未提权导致，全部自动更新测试通过。以管理员身份运行时完整套件预期为 233 项通过，需在提权会话中复验。
 - 单独的本地端到端验证：测试进程调用真实 `StartInstall` 后退出，独立更新器完成备份、替换、清理并重新启动新程序，新程序写出启动标记；文件哈希、备份、结果文件与清理状态均核对通过。
 
 1.10.1 完整自测的覆盖内容：
@@ -298,6 +299,7 @@ tools/
 - 性能监视界面：仅显示运行中的已添加软件、详情数值、切换「只显示运行中」、自定义字段后刷新、字段选择对话框的重排 / 勾选 / 保存；
 - 悬浮窗：旧版 monitor.json 自动补齐默认值、设置读写与范围截断、四角定位与边距、小窗口内边界限制、悬浮窗设置对话框取值，以及用真实测试窗口验证已添加进程窗口上的悬浮窗显示、原生窗口边界与 `UpdateLayeredWindow` 结果、未添加 PID 不显示；逐像素检查悬浮窗四角与空白处完全透明、仅文字区域有不透明像素（对应 1.10.1 的纯文字要求）。
 - 自动更新（1.11.0 新增，见单独报告）：更新源配置解析与占位提示、版本比较、Release JSON 解析（附件 digest / `.sha256`）、更新包根目录与版本校验、zip-slip 路径拒绝、SHA-256 不匹配拒绝、本地 HTTP 下载、替换与备份、锁定文件触发回滚、独立更新器进程与重启结果。
+- 版本说明（1.11.5 新增）：GitHub Releases 列表读取、草稿与空正文过滤、Markdown 标题 / 列表 / 粗体 / 链接转纯文本、发布日期格式化、空数据回退内置说明。
 - 准星（1.11.4 新增）：默认值、非法值归一化与 crosshair.json 读写，十字 / 圆点绘制与透明度，主屏中心 / 偏移 / 边缘限制 / 副屏位置计算，设置对话框字段与热键必填校验，以及通过真实窗口消息触发显示 / 隐藏切换。
 
 说明：本机测试环境中的 PresentMon 进程启动、命令行参数和文件清除已验证；由于自动化会话的桌面合成不产生可捕获的 PresentMon 帧，帧时间进入监视服务的完整链路使用自测注入帧验证，PresentMon 真实字节流格式与解析使用自测 CSV 验证。

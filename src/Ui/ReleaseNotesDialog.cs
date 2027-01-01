@@ -1,4 +1,4 @@
-// 文件用途 展示内置的版本说明
+// 文件用途 展示版本说明 优先读取 GitHub Releases 离线回退内置说明
 
 using System;
 using System.Drawing;
@@ -9,6 +9,9 @@ namespace PaviseApp
     internal sealed class ReleaseNotesDialog : Form
     {
         private const int DlgW = 640, DlgH = 520;
+        private readonly DBPanel scroll;
+        private readonly int cardW, textW;
+        private readonly Font bodyFont;
         private bool clockWasSuspended;
 
         public ReleaseNotesDialog()
@@ -41,36 +44,15 @@ namespace PaviseApp
             note.UseCompatibleTextRendering = false;
             note.SetBounds(Theme.S(22), Theme.S(50), Theme.S(DlgW - 44), Theme.S(22));
 
-            var scroll = new DBPanel();
+            scroll = new DBPanel();
             scroll.SetBounds(Theme.S(22), Theme.S(80), Theme.S(DlgW - 44), Theme.S(DlgH - 146));
             scroll.BackColor = Theme.Bg;
             scroll.AutoScroll = true;
             Native.Dark(scroll);
 
-            int cardW = Theme.S(DlgW - 44 - 24);
-            int textW = cardW - Theme.S(60);
-            Font bodyFont = Theme.UI(8.8f, false);
-            int sy = 0;
-
-            foreach (ReleaseNote rn in ReleaseNotes.All)
-            {
-                bool current = string.Equals(rn.Version, App.Version, StringComparison.OrdinalIgnoreCase);
-                var heights = new int[rn.Count];
-                int bodyH = 0;
-                for (int i = 0; i < rn.Count; i++)
-                {
-                    heights[i] = MeasureItem(rn.Item(i), textW, bodyFont);
-                    bodyH += heights[i] + Theme.S(9);
-                }
-
-                var card = new NoteCard(rn, current, textW, bodyFont, heights);
-                card.SetBounds(Theme.S(2), sy, cardW, Theme.S(46) + bodyH + Theme.S(10));
-                card.Fill = Theme.Card; card.Border = Theme.Stroke; card.AccentEdge = current;
-                card.Radius = Theme.S(12);
-
-                scroll.Controls.Add(card);
-                sy += card.Height + Theme.S(14);
-            }
+            cardW = Theme.S(DlgW - 44 - 24);
+            textW = cardW - Theme.S(60);
+            bodyFont = Theme.UI(8.8f, false);
 
             var btnRepo = new PillButton(Lang.T("notes.online"), BtnKind.Normal);
             btnRepo.Bg = Theme.Bg;
@@ -85,7 +67,74 @@ namespace PaviseApp
 
             Controls.AddRange(new Control[] { title, lblClose, note, scroll, btnRepo, btnClose });
             MouseDown += DragMove;
+            LoadNotes(ReleaseNotes.All);
             ReleaseNotes.MarkSeen();
+        }
+
+        private void LoadNotes(ReleaseNote[] notes)
+        {
+            if (notes == null || notes.Length == 0) notes = ReleaseNotes.All;
+            scroll.SuspendLayout();
+            while (scroll.Controls.Count > 0)
+            {
+                Control old = scroll.Controls[0];
+                scroll.Controls.RemoveAt(0);
+                old.Dispose();
+            }
+            int sy = 0;
+            foreach (ReleaseNote rn in notes)
+            {
+                bool current = string.Equals(rn.Version, App.Version, StringComparison.OrdinalIgnoreCase);
+                var heights = new int[rn.Count];
+                int bodyH = 0;
+                for (int i = 0; i < rn.Count; i++)
+                {
+                    heights[i] = MeasureItem(rn.Item(i), textW, bodyFont);
+                    bodyH += heights[i] + Theme.S(9);
+                }
+                var card = new NoteCard(rn, current, textW, bodyFont, heights);
+                card.SetBounds(Theme.S(2), sy, cardW, Theme.S(46) + bodyH + Theme.S(10));
+                card.Fill = Theme.Card; card.Border = Theme.Stroke; card.AccentEdge = current;
+                card.Radius = Theme.S(12);
+                scroll.Controls.Add(card);
+                sy += card.Height + Theme.S(14);
+            }
+            scroll.AutoScrollPosition = new Point(0, 0);
+            scroll.ResumeLayout();
+        }
+
+        private void RefreshFromGitHub()
+        {
+            ReleaseNotesFeed.LoadAsync(delegate(ReleaseNotesResult result)
+            {
+                if (result == null) return;
+                if (result.Notes == null || result.Notes.Length == 0)
+                {
+                    if (!string.IsNullOrEmpty(result.Error)) Logger.Log("版本说明 GitHub 刷新失败 " + result.Error);
+                    return;
+                }
+                PostToUi(delegate
+                {
+                    if (IsDisposed) return;
+                    LoadNotes(result.Notes);
+                    Logger.Log("版本说明 已从 GitHub 加载 " + result.Notes.Length + " 个版本");
+                });
+            });
+        }
+
+        private void PostToUi(Action action)
+        {
+            if (action == null) return;
+            try
+            {
+                if (IsDisposed) return;
+                if (InvokeRequired)
+                {
+                    BeginInvoke((MethodInvoker)delegate { if (!IsDisposed) action(); });
+                }
+                else action();
+            }
+            catch { }
         }
 
         protected override void OnHandleCreated(EventArgs e)
@@ -99,6 +148,7 @@ namespace PaviseApp
             base.OnShown(e);
             clockWasSuspended = UiClock.Borrow();
             Fx.EnterForm(this);
+            RefreshFromGitHub();
         }
 
         protected override void OnFormClosed(FormClosedEventArgs e)

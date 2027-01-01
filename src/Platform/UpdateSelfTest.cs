@@ -89,6 +89,7 @@ namespace PaviseApp
                 UpdateInstaller.OverrideWorkspaceForTests(workspace);
                 TestConfigAndVersions(dir);
                 TestReleaseParsing();
+                TestReleaseNotesFeed();
                 TestPackageAndDownload(workspace);
                 TestApplyAndRollback(workspace);
                 TestHelperProcess(workspace);
@@ -238,6 +239,23 @@ namespace PaviseApp
 
             UpdateInfo broken = UpdateService.EvaluateRelease("not-json", cfg, "1.11.0", delegate(string url) { return null; });
             Check("update.releaseBroken", !broken.Ok && !string.IsNullOrEmpty(broken.Error), broken.Error ?? "");
+        }
+
+        private static void TestReleaseNotesFeed()
+        {
+            Section("自动更新 GitHub 版本说明");
+            var r1 = new GitHubReleaseData();
+            r1.TagName = "v9.9.9"; r1.PublishedAt = "2027-01-02T12:00:00+08:00";
+            r1.Body = "> **下载安装包**：[LumenGuard-win64.zip](https://example/download)\n>\n> **校验文件**：[sha](https://example/sha)\n\n### 本次更新\n- 修复 **问题** 与 [链接](https://x)\n- 第二项\n\n`code`\n";
+            var r2 = new GitHubReleaseData(); r2.TagName = "v9.9.8"; r2.Draft = true; r2.Body = "- 草稿";
+            var r3 = new GitHubReleaseData(); r3.TagName = "v9.9.7"; r3.Body = "";
+            ReleaseNote[] notes = ReleaseNotesFeed.BuildNotes(new[] { r1, r2, r3 });
+            Check("notesFeed.count", notes.Length == 1, "count=" + notes.Length);
+            Check("notesFeed.tag", notes.Length == 1 && notes[0].Tag == "v9.9.9" && notes[0].Version == "9.9.9" && notes[0].Date.Length == 10, notes.Length > 0 ? (notes[0].Tag + " / " + notes[0].Date) : "none");
+            Check("notesFeed.plain", notes.Length == 1 && notes[0].Count == 4 && notes[0].Item(0) == "本次更新" && notes[0].Item(1) == "• 修复 问题 与 链接" && notes[0].Item(2) == "• 第二项" && notes[0].Item(3) == "code", notes.Length > 0 ? ("count=" + notes[0].Count + " first=" + notes[0].Item(1)) : "none");
+            string[] plain = ReleaseNotesFeed.ToPlainItems("> 下载安装包 [LumenGuard-win64.zip](x)\n> 校验文件 [sha](x)\n- **粗体** [文字](https://x)\n1. 编号\n---\n```\n");
+            Check("notesFeed.cleanup", plain.Length == 2 && plain[0] == "• 粗体 文字" && plain[1] == "• 编号", string.Join(" | ", plain));
+            Check("notesFeed.empty", ReleaseNotesFeed.BuildNotes(null).Length == 0 && ReleaseNotesFeed.ToPlainItems(null).Length == 0);
         }
 
         private static void TestPackageAndDownload(string workspace)

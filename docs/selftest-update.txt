@@ -27,21 +27,27 @@ PASS update.releaseSidecar
 PASS update.releaseSidecarUrl  [https://github.com/test/LumenGuard/releases/download/v99.2.1/LumenGuard-win64.zip.sha256]
 PASS update.releaseMissingAsset  [发布页缺少更新附件 LumenGuard-win64.zip]
 PASS update.releaseBroken  [解析 GitHub 版本信息失败：反序列化对象 属于类型 PaviseApp.GitHubReleaseData 时出现错误。需要标记“null”，但找到“not-”。]
+-- 自动更新 GitHub 版本说明 --
+PASS notesFeed.count  [count=1]
+PASS notesFeed.tag  [v9.9.9 / 2027-01-02]
+PASS notesFeed.plain  [count=4 first=• 修复 问题 与 链接]
+PASS notesFeed.cleanup  [• 粗体 文字 | • 编号]
+PASS notesFeed.empty
 -- 自动更新 更新包与下载 --
 PASS update.stageValid
 PASS update.stageFiles
 PASS update.stageRejectsTraversal  [解压更新包失败：更新包包含无效路径 ../evil.txt]
 PASS update.stageRejectsMissingExe  [更新包根目录缺少 LumenGuard.exe，请直接把程序文件放在压缩包根目录]
-PASS update.stageRejectsWrongExe  [更新包版本与发布版本不一致（程序 未知，发布 1.11.4）]
+PASS update.stageRejectsWrongExe  [更新包版本与发布版本不一致（程序 未知，发布 1.11.5）]
 PASS update.downloadSuccess
 PASS update.downloadHash
-PASS update.downloadProgress  [seen=479924/479924 size=479924]
+PASS update.downloadProgress  [seen=482614/482614 size=482614]
 PASS update.downloadRejectsHash  [所有下载线路都失败（127.0.0.1：SHA-256 校验不匹配）]
 -- 自动更新 替换与回滚 --
 PASS update.applyOk
 PASS update.applyFiles
 PASS update.applyBackup
-PASS update.rollbackDetectsFailure  [替换更新文件失败：文件“C:\Users\Administrator\AppData\Local\Temp\LumenGuardUpdateTest_7572\update-ws\test-install-fail\zz-locked.txt”正由另一进程使用，因此该进程无法访问此文件。；已还原旧版本]
+PASS update.rollbackDetectsFailure  [替换更新文件失败：文件“C:\Users\Administrator\AppData\Local\Temp\LumenGuardUpdateTest_25888\update-ws\test-install-fail\zz-locked.txt”正由另一进程使用，因此该进程无法访问此文件。；已还原旧版本]
 PASS update.rollbackRestores
 PASS update.planRejectsOutside
 -- 自动更新 独立更新器进程 --
@@ -50,4 +56,4 @@ PASS update.helperInstalled
 PASS update.helperResult  [更新完成]
 PASS update.helperCleanup
 PASS update.helperBackup
-TOTAL passed=46 failed=0
+TOTAL passed=51 failed=0

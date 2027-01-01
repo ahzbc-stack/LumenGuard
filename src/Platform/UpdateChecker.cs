@@ -38,6 +38,9 @@ namespace PaviseApp
         [DataMember(Name = "name")] public string Name { get; set; }
         [DataMember(Name = "body")] public string Body { get; set; }
         [DataMember(Name = "html_url")] public string HtmlUrl { get; set; }
+        [DataMember(Name = "published_at")] public string PublishedAt { get; set; }
+        [DataMember(Name = "draft")] public bool Draft { get; set; }
+        [DataMember(Name = "prerelease")] public bool Prerelease { get; set; }
         [DataMember(Name = "assets")] public GitHubAssetData[] Assets { get; set; }
     }
 
@@ -336,6 +339,29 @@ namespace PaviseApp
                 return info;
             }
             catch (Exception ex) { return Fail("解析 GitHub 版本信息失败：" + ex.Message); }
+        }
+
+        /// <summary>读取 GitHub 仓库已发布 Release 列表，供“版本说明”弹窗异步刷新。</summary>
+        internal static GitHubReleaseData[] FetchReleases(UpdateConfig cfg, out string error)
+        {
+            error = null;
+            if (cfg == null || !cfg.IsReady)
+            {
+                error = cfg == null ? "更新源未配置" : cfg.Error;
+                return null;
+            }
+            EnableTls();
+            try
+            {
+                string url = "https://api.github.com/repos/" + cfg.GitHubRepo + "/releases?per_page=30";
+                GitHubReleaseData[] list = ParseJson<GitHubReleaseData[]>(FetchText(url, true));
+                return list ?? new GitHubReleaseData[0];
+            }
+            catch (Exception ex)
+            {
+                error = "读取 GitHub Releases 失败：" + ex.Message;
+                return null;
+            }
         }
 
         private static UpdateInfo CheckViaPage(UpdateConfig cfg)

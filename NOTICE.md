@@ -32,6 +32,7 @@ LumenGuard 重制项目（由委托用户发起，具体修改由 DSH 的 AI 编
 18. 1.11.2 修改：修复当前帧率受 PresentMon 控制台输出攒批送达影响而出现虚假尖峰、低谷和短暂显示 `—` 的问题；`FrameAccumulator` 改用 PresentMon 的 `TimeInSeconds` 呈现时间戳统计最近 1 秒窗口，控制台数据到达时间仅用于判断超过 5 秒没有新帧。`MonitorService` 与 `PresentMonSource` 的帧回调同步传递呈现时间，自测新增呈现时间戳、攒批送达和过期窗口用例；平均 FPS、Low 帧与帧时间的计算没有改变。
 19. 1.11.3 修改：悬浮窗新增可自定义文字颜色，`monitor.json` 增加 `HudTextColor` 字段，旧配置和非法值回退为默认浅色；悬浮窗设置对话框增加颜色选择按钮、实时预览和透明度联动，文字阴影根据颜色明暗自动选择深色或浅色。悬浮窗渲染、配置读写、设置页回调与自测同步更新。
 20. 1.11.4 修改：新增屏幕准星功能，新增 `src/Crosshair` 模块与 `src/Ui/CrosshairDialog.cs`。设置保存到 `%AppData%\LumenGuard\crosshair.json`，支持十字 / 圆点、颜色、大小、粗细、透明度、相对主显示器中心的位置偏移与全局开关热键；准星窗口置顶透明、鼠标穿透、不抢焦点，热键按一次显示、再按一次隐藏。性能监视页工具栏加入「准星」设置入口，`monitor.json` 与 `crosshair.json` 的清除配置路径同步，自测新增准星绘制、位置、配置、对话框和热键切换用例。
+21. 1.11.5 修改：软件内「版本说明」窗口改为打开时异步读取 GitHub Releases API 的已发布版本正文并动态排版为版本卡片，离线、限流或读取失败时回退内置版本说明。新增 `src/Core/ReleaseNotesFeed.cs` 处理发布列表、Markdown 转纯文本与回退；更新弹窗读取最新 Release 说明的逻辑不变；自测新增发布列表、草稿过滤、Markdown 清理与空数据回退用例。
 
 ## 分发与许可义务
 

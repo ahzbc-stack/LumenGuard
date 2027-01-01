@@ -38,17 +38,20 @@ foreach ($needle in @(
 $versionJson = Get-Content (Join-Path $root "version.json") -Raw -Encoding UTF8 | ConvertFrom-Json
 if ([string]$versionJson.version -ne $Version) { throw "version.json does not match $Version" }
 
+$sourceExe = Join-Path $root "LumenGuard.exe"
+$tempExe = Join-Path $root "LumenGuard.release.tmp.exe"
 if ($Build) {
     Write-Host "[1/4] Building LumenGuard $Version ..."
-    & (Join-Path $root "build.cmd")
+    if (Test-Path $tempExe) { Remove-Item $tempExe -Force }
+    & (Join-Path $root "build.cmd") "LumenGuard.release.tmp.exe"
     if ($LASTEXITCODE -ne 0) { throw "build.cmd failed" }
+    $sourceExe = $tempExe
 } else {
     Write-Host "[1/4] Skipping build (-Build not specified)"
 }
-$exe = Join-Path $root "LumenGuard.exe"
-if (-not (Test-Path $exe)) { throw "LumenGuard.exe not found. Run with -Build first." }
-$fileVersion = (Get-Item $exe).VersionInfo.FileVersion
-if ($fileVersion -ne $expected4) { throw "LumenGuard.exe file version is $fileVersion, expected $expected4. Rebuild first." }
+if (-not (Test-Path $sourceExe)) { throw "Built executable not found. Run with -Build first." }
+$fileVersion = (Get-Item $sourceExe).VersionInfo.FileVersion
+if ($fileVersion -ne $expected4) { throw "Built LumenGuard.exe file version is $fileVersion, expected $expected4. Rebuild first." }
 
 $cfgPath = Join-Path $root "update-source.json"
 if (-not (Test-Path $cfgPath)) { throw "update-source.json is missing" }
@@ -62,14 +65,16 @@ $dist = Join-Path $root "dist"
 $stage = Join-Path $dist "LumenGuard"
 if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
 New-Item -ItemType Directory -Force -Path $stage | Out-Null
-$topFiles = @("LumenGuard.exe", "LumenGuard.ico", "LICENSE", "NOTICE.md", "README.md", "version.json", "update-source.json")
+$topFiles = @("LumenGuard.ico", "LICENSE", "NOTICE.md", "README.md", "version.json", "update-source.json")
 foreach ($name in $topFiles) {
     $from = Join-Path $root $name
     if (-not (Test-Path $from)) { throw "Missing release file: $name" }
     Copy-Item $from (Join-Path $stage $name) -Force
 }
+Copy-Item $sourceExe (Join-Path $stage "LumenGuard.exe") -Force
 Copy-Item (Join-Path $root "tools") (Join-Path $stage "tools") -Recurse -Force
 Copy-Item (Join-Path $root "docs") (Join-Path $stage "docs") -Recurse -Force
+if ($Build -and (Test-Path $tempExe)) { Remove-Item $tempExe -Force }
 
 Write-Host "[3/4] Creating fixed-name release assets ..."
 $zip = Join-Path $dist "LumenGuard-win64.zip"

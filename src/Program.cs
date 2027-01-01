@@ -19,7 +19,7 @@ namespace PaviseApp
     internal static class App
     {
         public const string DisplayName = "LUMENGUARD";
-        public const string Version = "1.11.4";
+        public const string Version = "1.11.5";
         public const string EditionName = "LumenGuard 集成版";
         public static string VersionTag { get { return "v" + Version; } }
     }
@@ -236,6 +236,30 @@ namespace PaviseApp
                     using (var bmp = new Bitmap(dlg.ClientSize.Width, dlg.ClientSize.Height))
                     {
                         dlg.DrawToBitmap(bmp, new Rectangle(0, 0, bmp.Width, bmp.Height));
+                        bmp.Save(args[1], System.Drawing.Imaging.ImageFormat.Png);
+                    }
+                }
+                return;
+            }
+
+            if (args.Length >= 2 && args[0] == "--shot-notes")
+            {
+                Dpi.Init(); Paths.Init(); Lang.Init();
+                Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false);
+                using (var notesDlg = new ReleaseNotesDialog())
+                {
+                    notesDlg.StartPosition = FormStartPosition.Manual;
+                    notesDlg.ShowInTaskbar = false;
+                    notesDlg.Location = new Point(-20000, -20000);
+                    notesDlg.Show();
+                    int waitMs = 2500;
+                    if (args.Length > 2) int.TryParse(args[2], out waitMs);
+                    if (waitMs < 0) waitMs = 0; else if (waitMs > 15000) waitMs = 15000;
+                    DateTime until = DateTime.UtcNow.AddMilliseconds(waitMs);
+                    while (DateTime.UtcNow < until) { Application.DoEvents(); Thread.Sleep(20); }
+                    using (var bmp = new Bitmap(notesDlg.ClientSize.Width, notesDlg.ClientSize.Height))
+                    {
+                        notesDlg.DrawToBitmap(bmp, new Rectangle(0, 0, bmp.Width, bmp.Height));
                         bmp.Save(args[1], System.Drawing.Imaging.ImageFormat.Png);
                     }
                 }
